@@ -161,19 +161,19 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen bg-canvas text-slate-100">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
               <Award className="h-5 w-5" />
             </div>
             <div>
-              <span className="block text-base font-bold tracking-tight text-ink">
+              <span className="block text-base font-bold tracking-tight text-slate-50">
                 MagistraPass
               </span>
-              <span className="block text-[11px] text-slate-500">
+              <span className="block text-[11px] text-slate-400">
                 Docentes activos · Stellar + Pollar
               </span>
             </div>
@@ -189,13 +189,13 @@ export default function App() {
                   onClick={() => setRoute(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                     active
-                      ? 'bg-blue-50 text-cobalt-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-ink'
+                      ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25'
+                      : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.badge && (
-                    <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-verify-700 ring-1 ring-slate-200">
+                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-verify-400 ring-1 ring-emerald-400/25">
                       {item.badge}
                     </span>
                   )}
@@ -206,11 +206,11 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             {session ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-3 py-1.5">
                 <div className="text-right">
-                  <p className="text-xs font-semibold text-ink">{session.fullName}</p>
+                  <p className="text-xs font-semibold text-slate-100">{session.fullName}</p>
                   <p
-                    className="font-mono text-[11px] text-verify-700"
+                    className="font-mono text-[11px] text-verify-400"
                     title={session.stellarPublicKey}
                   >
                     {shortenStellarAddress(session.stellarPublicKey)}
@@ -219,7 +219,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-700"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                   title="Cerrar sesión"
                   aria-label="Cerrar sesión"
                 >
@@ -230,7 +230,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-700"
+                className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-500"
               >
                 <Wallet className="h-4 w-4" />
                 Ingresar con Pollar
@@ -246,28 +246,28 @@ export default function App() {
           {/* ROUTE 1: MARKETPLACE & CHECKOUT */}
           {route === 'marketplace' && (
             <>
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+              <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20 sm:p-8">
                 <div className="max-w-2xl">
-                  <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
                     Formación docente práctica con credenciales verificables en Stellar
                   </h1>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
                     Adquirí cursos y packs de estudio con tu billetera embebida de{' '}
-                    <strong className="font-semibold text-ink">Pollar</strong>, reemplazá los PDF
+                    <strong className="font-semibold text-white">Pollar</strong>, reemplazá los PDF
                     estáticos por una credencial verificable on-chain y desbloqueá tu toolkit de
                     aula inmediatamente después de completar la cursada.
                   </p>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 border-t border-slate-200 pt-5 sm:grid-cols-4">
+                <div className="mt-6 grid grid-cols-1 gap-3 border-t border-slate-800 pt-5 sm:grid-cols-4">
                   {[
                     { step: '1', label: 'Acceso y pago con Pollar' },
                     { step: '2', label: 'Cursada guiada con IA' },
                     { step: '3', label: 'Credencial Stellar + QR' },
                     { step: '4', label: 'Desbloqueo del Toolkit' },
                   ].map((item) => (
-                    <div key={item.step} className="flex items-center gap-2.5 text-xs text-slate-700">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-50 font-semibold text-cobalt-700">
+                    <div key={item.step} className="flex items-center gap-2.5 text-xs text-slate-300">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/15 font-semibold text-blue-300 ring-1 ring-blue-400/25">
                         {item.step}
                       </span>
                       <span className="font-medium">{item.label}</span>
@@ -277,11 +277,11 @@ export default function App() {
               </section>
 
               <section className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold text-ink">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold text-slate-100">
                     Cursos y Packs de Estudio para Docentes Activos
                   </h2>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-400">
                     Uso exclusivo docente · Cero datos de alumnos
                   </span>
                 </div>
@@ -292,42 +292,44 @@ export default function App() {
                     return (
                       <article
                         key={course.id}
-                        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                        className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="max-w-xl">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
-                              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                              <span className="rounded-md bg-slate-800 px-2 py-0.5 font-medium text-slate-300">
                                 Nivel {course.level}
                               </span>
-                              <span className="text-slate-500">
+                              <span className="text-slate-400">
                                 {course.durationHours} hs · {course.modules.length} módulos prácticos
                               </span>
                             </div>
-                            <h3 className="mt-2 text-xl font-semibold text-ink">{course.title}</h3>
-                            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                            <h3 className="mt-2 text-xl font-semibold text-slate-50">
+                              {course.title}
+                            </h3>
+                            <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
                               {course.subtitle}
                             </p>
                           </div>
 
-                          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-right">
-                            <span className="block text-2xl font-bold text-ink">
+                          <div className="rounded-xl border border-slate-700/80 bg-canvas px-4 py-3 text-right">
+                            <span className="block text-2xl font-bold text-slate-50">
                               ${course.priceUsd}
                             </span>
-                            <span className="block text-xs text-slate-500">
+                            <span className="block text-xs text-slate-400">
                               {course.priceUsdcStellar} USDC (Stellar)
                             </span>
                           </div>
                         </div>
 
-                        <div className="mt-5 rounded-xl bg-slate-50 p-4">
-                          <p className="text-xs font-semibold text-slate-700">
+                        <div className="mt-5 rounded-xl border border-slate-800/90 bg-canvas/70 p-4">
+                          <p className="text-xs font-semibold text-slate-300">
                             Incluye pack de estudio y credencial verificable:
                           </p>
-                          <ul className="mt-2 space-y-1.5 text-sm text-slate-600">
+                          <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
                             {course.studyPackItems.map((item) => (
                               <li key={item} className="flex items-start gap-2">
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-verify-600" />
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-verify-400" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -335,8 +337,9 @@ export default function App() {
                         </div>
 
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                          <span className="text-xs text-slate-500">
-                            Credencial: <strong className="text-ink">{course.credentialTitle}</strong>
+                          <span className="text-xs text-slate-400">
+                            Credencial:{' '}
+                            <strong className="text-slate-200">{course.credentialTitle}</strong>
                           </span>
 
                           {isOwned ? (
@@ -346,7 +349,7 @@ export default function App() {
                                 setSelectedCourseId(course.id);
                                 setRoute('course');
                               }}
-                              className="inline-flex items-center gap-2 rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-700"
+                              className="inline-flex items-center gap-2 rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-500"
                             >
                               <BookOpen className="h-4 w-4" />
                               Ir a mi curso
@@ -356,7 +359,7 @@ export default function App() {
                               type="button"
                               disabled={checkingOut}
                               onClick={() => void handleCheckout(course.id)}
-                              className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-700 disabled:opacity-60"
+                              className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-500 disabled:opacity-60"
                             >
                               <ShoppingBag className="h-4 w-4" />
                               {checkingOut && selectedCourseId === course.id
@@ -378,32 +381,32 @@ export default function App() {
           {/* ROUTE 2: COURSE PLAYER */}
           {route === 'course' && (
             <section className="space-y-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h1 className="text-2xl font-bold text-ink">{activeCourse.title}</h1>
-                    <p className="mt-1 text-sm text-slate-600">{activeCourse.instructor}</p>
+                    <h1 className="text-2xl font-bold text-slate-50">{activeCourse.title}</h1>
+                    <p className="mt-1 text-sm text-slate-400">{activeCourse.instructor}</p>
                   </div>
                   {receipt && coursePurchased && (
-                    <div className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-verify-700">
+                    <div className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-verify-400 ring-1 ring-emerald-400/25">
                       Recibo Pollar: <span className="font-mono">{receipt.receiptId}</span>
                     </div>
                   )}
                 </div>
 
                 {!coursePurchased ? (
-                  <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                    <p className="text-sm font-medium text-ink">
+                  <div className="mt-5 rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
+                    <p className="text-sm font-medium text-slate-200">
                       Todavía no adquiriste este curso con tu billetera Pollar.
                     </p>
-                    <p className="mt-1 text-xs text-slate-600">
+                    <p className="mt-1 text-xs text-slate-400">
                       Completá el checkout para habilitar los módulos prácticos y registrar tu
                       progreso docente.
                     </p>
                     <button
                       type="button"
                       onClick={() => setRoute('marketplace')}
-                      className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-700"
+                      className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-500"
                     >
                       Volver al catálogo
                     </button>
@@ -411,15 +414,15 @@ export default function App() {
                 ) : (
                   <>
                     <div className="mt-5">
-                      <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+                      <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                         <span>Progreso del recorrido</span>
                         <span>
                           {completedCount} de {activeCourse.modules.length} módulos completados
                         </span>
                       </div>
-                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
                         <div
-                          className="h-full rounded-full bg-cobalt-600 transition-all"
+                          className="h-full rounded-full bg-cobalt-500 transition-all"
                           style={{
                             width: `${(completedCount / activeCourse.modules.length) * 100}%`,
                           }}
@@ -435,16 +438,16 @@ export default function App() {
                             key={mod.id}
                             className={`rounded-xl border p-5 transition ${
                               done
-                                ? 'border-emerald-200 bg-emerald-50/40'
-                                : 'border-slate-200 bg-white'
+                                ? 'border-emerald-500/35 bg-emerald-500/5'
+                                : 'border-slate-800 bg-surfaceAlt/60'
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-3">
                               <div>
-                                <span className="text-xs font-semibold text-cobalt-700">
+                                <span className="text-xs font-semibold text-blue-400">
                                   Módulo {idx + 1} · {mod.durationMinutes} min
                                 </span>
-                                <h3 className="mt-0.5 text-base font-semibold text-ink">
+                                <h3 className="mt-0.5 text-base font-semibold text-slate-100">
                                   {mod.title}
                                 </h3>
                               </div>
@@ -453,8 +456,8 @@ export default function App() {
                                 onClick={() => toggleModuleCompletion(mod.id)}
                                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                                   done
-                                    ? 'bg-verify-600 text-white hover:bg-verify-700'
-                                    : 'border border-slate-300 bg-white text-ink hover:bg-slate-50'
+                                    ? 'bg-verify-600 text-white hover:bg-verify-500'
+                                    : 'border border-slate-700 bg-canvas text-slate-200 hover:bg-slate-800'
                                 }`}
                               >
                                 <CheckCircle2 className="h-4 w-4" />
@@ -462,15 +465,16 @@ export default function App() {
                               </button>
                             </div>
 
-                            <p className="mt-2 text-sm text-slate-600">{mod.summary}</p>
-                            <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                              <strong>Aplicación en el aula:</strong> {mod.classroomApplication}
+                            <p className="mt-2 text-sm text-slate-300">{mod.summary}</p>
+                            <p className="mt-2 rounded-lg border border-slate-800 bg-canvas/70 px-3 py-2 text-xs text-slate-300">
+                              <strong className="text-slate-100">Aplicación en el aula:</strong>{' '}
+                              {mod.classroomApplication}
                             </p>
 
                             <div className="mt-3">
                               <label
                                 htmlFor={`note-${mod.id}`}
-                                className="block text-xs font-medium text-slate-600"
+                                className="block text-xs font-medium text-slate-400"
                               >
                                 Nota docente personal: {mod.deliverablePrompt}
                               </label>
@@ -482,7 +486,7 @@ export default function App() {
                                   setModuleNotes((prev) => ({ ...prev, [mod.id]: e.target.value }))
                                 }
                                 placeholder="Escribí tu borrador de planificación (solo visible para vos)…"
-                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-cobalt-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                className="mt-1 w-full rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                               />
                             </div>
                           </div>
@@ -491,12 +495,12 @@ export default function App() {
                     </div>
 
                     {allModulesCompleted && (
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                         <div>
-                          <p className="text-sm font-semibold text-verify-700">
+                          <p className="text-sm font-semibold text-verify-400">
                             Completaste todos los módulos del curso
                           </p>
-                          <p className="text-xs text-slate-700">
+                          <p className="text-xs text-slate-300">
                             Ya podés reclamar tu credencial verificable en Stellar y desbloquear el
                             Toolkit Docente.
                           </p>
@@ -504,7 +508,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setRoute('credential')}
-                          className="inline-flex items-center gap-2 rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-700"
+                          className="inline-flex items-center gap-2 rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-500"
                         >
                           <Award className="h-4 w-4" />
                           Ir a Credencial Stellar
@@ -520,9 +524,11 @@ export default function App() {
           {/* ROUTE 3: STELLAR VERIFIABLE CREDENTIAL */}
           {route === 'credential' && (
             <section className="space-y-5">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <h1 className="text-2xl font-bold text-ink">Credencial Verificable en Stellar</h1>
-                <p className="mt-1.5 text-sm text-slate-600">
+              <div className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+                <h1 className="text-2xl font-bold text-slate-50">
+                  Credencial Verificable en Stellar
+                </h1>
+                <p className="mt-1.5 text-sm text-slate-300">
                   Reemplazá los certificados PDF locales por una credencial verificable asociada a
                   tu billetera Pollar en la red Stellar, con enlace público y código QR.
                 </p>
@@ -530,34 +536,34 @@ export default function App() {
                 {!credential ? (
                   <div className="mt-6 space-y-4">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-xl border border-slate-200 p-4">
-                        <span className="text-xs text-slate-500">1. Billetera Pollar</span>
-                        <p className="mt-1 text-sm font-semibold text-ink">
+                      <div className="rounded-xl border border-slate-800 bg-canvas/70 p-4">
+                        <span className="text-xs text-slate-400">1. Billetera Pollar</span>
+                        <p className="mt-1 text-sm font-semibold text-slate-100">
                           {session ? 'Conectada' : 'Pendiente'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 p-4">
-                        <span className="text-xs text-slate-500">2. Checkout del curso</span>
-                        <p className="mt-1 text-sm font-semibold text-ink">
+                      <div className="rounded-xl border border-slate-800 bg-canvas/70 p-4">
+                        <span className="text-xs text-slate-400">2. Checkout del curso</span>
+                        <p className="mt-1 text-sm font-semibold text-slate-100">
                           {coursePurchased ? 'Confirmado' : 'Pendiente'}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 p-4">
-                        <span className="text-xs text-slate-500">3. Módulos completos</span>
-                        <p className="mt-1 text-sm font-semibold text-ink">
+                      <div className="rounded-xl border border-slate-800 bg-canvas/70 p-4">
+                        <span className="text-xs text-slate-400">3. Módulos completos</span>
+                        <p className="mt-1 text-sm font-semibold text-slate-100">
                           {completedCount}/{activeCourse.modules.length}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-canvas/70 p-5">
                       <div>
-                        <p className="text-sm font-semibold text-ink">
+                        <p className="text-sm font-semibold text-slate-100">
                           {allModulesCompleted
                             ? 'Listo para emitir on-chain en Stellar'
                             : 'Completá los módulos para habilitar la emisión'}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
+                        <p className="mt-0.5 text-xs text-slate-400">
                           Al emitir la credencial, tu misma billetera Pollar desbloquea el Toolkit
                           Docente automáticamente.
                         </p>
@@ -568,7 +574,7 @@ export default function App() {
                           type="button"
                           disabled={issuingCredential}
                           onClick={() => void handleIssueCredential()}
-                          className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cobalt-700 disabled:opacity-60"
+                          className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-cobalt-500 disabled:opacity-60"
                         >
                           <Sparkles className="h-4 w-4" />
                           {issuingCredential
@@ -579,7 +585,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setRoute(coursePurchased ? 'course' : 'marketplace')}
-                          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-slate-100"
+                          className="rounded-lg border border-slate-700 bg-surfaceAlt px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800"
                         >
                           {coursePurchased ? 'Completar módulos' : 'Ir al catálogo'}
                         </button>
@@ -593,14 +599,14 @@ export default function App() {
                       onOpenPublicVerify={() => setRoute('verify')}
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                       <div className="flex items-center gap-3">
-                        <Unlock className="h-5 w-5 text-verify-700" />
+                        <Unlock className="h-5 w-5 text-verify-400" />
                         <div>
-                          <p className="text-sm font-semibold text-verify-700">
+                          <p className="text-sm font-semibold text-verify-400">
                             Toolkit Docente desbloqueado con tu billetera Pollar
                           </p>
-                          <p className="text-xs text-slate-700">
+                          <p className="text-xs text-slate-300">
                             Accedé ahora a rúbricas, plantillas de clase y workflows de IA listos
                             para usar.
                           </p>
@@ -609,7 +615,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setRoute('toolkit')}
-                        className="rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-700"
+                        className="rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-500"
                       >
                         Abrir Toolkit Docente
                       </button>
@@ -622,11 +628,13 @@ export default function App() {
 
           {/* ROUTE 4: POST-CHECKOUT WALLET UTILITY (TOOLKIT UNLOCK) */}
           {route === 'toolkit' && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-ink">Toolkit Docente Desbloqueable</h1>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <h1 className="text-2xl font-bold text-slate-50">
+                    Toolkit Docente Desbloqueable
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-300">
                     Utilidad post-checkout: la misma billetera Stellar de Pollar que usaste al
                     comprar el curso habilita tus recursos prácticos de aula.
                   </p>
@@ -634,8 +642,8 @@ export default function App() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                     toolkitUnlocked
-                      ? 'bg-emerald-50 text-verify-700'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25'
+                      : 'bg-slate-800 text-slate-400'
                   }`}
                 >
                   {toolkitUnlocked ? (
@@ -651,12 +659,12 @@ export default function App() {
               </div>
 
               {!toolkitUnlocked ? (
-                <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                  <Lock className="mx-auto h-7 w-7 text-slate-400" />
-                  <p className="mt-2 text-sm font-semibold text-ink">
+                <div className="mt-6 rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
+                  <Lock className="mx-auto h-7 w-7 text-slate-500" />
+                  <p className="mt-2 text-sm font-semibold text-slate-200">
                     Tu Toolkit Docente se desbloquea al emitir tu credencial en Stellar
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-400">
                     Incluye rúbrica analítica de 4 niveles, plantilla de secuencia didáctica de 80
                     minutos y workflow de prompts docentes.
                   </p>
@@ -671,7 +679,7 @@ export default function App() {
                             : 'marketplace'
                       )
                     }
-                    className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-700"
+                    className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-500"
                   >
                     {allModulesCompleted
                       ? 'Reclamar credencial ahora'
@@ -685,17 +693,17 @@ export default function App() {
                   {CLASSROOM_TOOLKIT_RESOURCES.map((resource) => (
                     <article
                       key={resource.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-5"
+                      className="rounded-xl border border-slate-800 bg-surfaceAlt/60 p-5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-cobalt-700">
+                          <span className="rounded-md bg-blue-500/15 px-2 py-0.5 text-xs font-semibold text-blue-300 ring-1 ring-blue-400/20">
                             {resource.category}
                           </span>
-                          <h3 className="mt-1.5 text-base font-semibold text-ink">
+                          <h3 className="mt-1.5 text-base font-semibold text-slate-100">
                             {resource.title}
                           </h3>
-                          <p className="mt-1 text-xs text-slate-600">
+                          <p className="mt-1 text-xs text-slate-400">
                             {resource.description} · Ahorro estimado: {resource.estimatedTimeSaved}
                           </p>
                         </div>
@@ -703,11 +711,11 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => void handleCopyToolkit(resource.id, resource.content)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:bg-slate-100"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-canvas px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
                         >
                           {copiedToolkitId === resource.id ? (
                             <>
-                              <Check className="h-3.5 w-3.5 text-verify-600" />
+                              <Check className="h-3.5 w-3.5 text-verify-400" />
                               Copiado
                             </>
                           ) : (
@@ -719,7 +727,7 @@ export default function App() {
                         </button>
                       </div>
 
-                      <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-4 font-sans text-xs leading-relaxed text-slate-700">
+                      <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-canvas p-4 font-sans text-xs leading-relaxed text-slate-300">
                         {resource.content}
                       </pre>
                     </article>
@@ -731,14 +739,14 @@ export default function App() {
 
           {/* ROUTE 5: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION */}
           {route === 'verify' && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
+            <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
               <div className="flex items-center gap-2.5">
-                <QrCode className="h-5 w-5 text-verify-600" />
-                <h1 className="text-2xl font-bold text-ink">
+                <QrCode className="h-5 w-5 text-verify-400" />
+                <h1 className="text-2xl font-bold text-slate-50">
                   Verificación Pública de Credencial Docente
                 </h1>
               </div>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-slate-300">
                 Cualquier institución educativa o alianza cultural (como futuros pases de{' '}
                 <em>Casa de la Cultura</em>) puede validar la autenticidad de una credencial
                 MagistraPass en Stellar sin integraciones complejas.
@@ -746,7 +754,7 @@ export default function App() {
 
               {credential ? (
                 <div className="mt-6 space-y-4">
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-verify-700">
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-verify-400">
                     <ShieldCheck className="h-5 w-5 shrink-0" />
                     Credencial auténtica registrada en {credential.network} para{' '}
                     {credential.educatorName}.
@@ -754,18 +762,18 @@ export default function App() {
                   <CredentialPassCard credential={credential} />
                 </div>
               ) : (
-                <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-                  <p className="text-sm font-medium text-ink">
+                <div className="mt-6 rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
+                  <p className="text-sm font-medium text-slate-200">
                     Aún no hay una credencial emitida en esta sesión para verificar.
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-400">
                     Completá el flujo (Checkout Pollar → Módulos del curso → Emitir en Stellar) para
                     generar tu enlace y QR verificables.
                   </p>
                   <button
                     type="button"
                     onClick={() => setRoute('marketplace')}
-                    className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-700"
+                    className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-500"
                   >
                     Iniciar recorrido MVP
                   </button>

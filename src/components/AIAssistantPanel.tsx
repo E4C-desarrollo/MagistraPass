@@ -59,15 +59,15 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
   }
 
   return (
-    <aside className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 p-4">
+    <aside className="flex h-full flex-col rounded-2xl border border-slate-800 bg-surface shadow-lg shadow-black/20">
+      <div className="border-b border-slate-800 p-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-cobalt-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20">
             <Bot className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-ink">Asistente Docente IA</h2>
-            <p className="text-xs text-slate-500">Contextual · Pantalla: {ROUTE_LABELS[context.route]}</p>
+            <h2 className="text-sm font-semibold text-slate-100">Asistente Docente IA</h2>
+            <p className="text-xs text-slate-400">Contextual · Pantalla: {ROUTE_LABELS[context.route]}</p>
           </div>
         </div>
 
@@ -75,20 +75,20 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
           <span
             className={`rounded-full px-2 py-0.5 font-medium ${
               context.educatorConnected
-                ? 'bg-emerald-50 text-verify-700'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25'
+                : 'bg-slate-800 text-slate-400'
             }`}
           >
             {context.educatorConnected ? 'Pollar activo' : 'Sin sesión'}
           </span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+          <span className="rounded-full bg-slate-800 px-2 py-0.5 font-medium text-slate-300">
             Módulos {context.completedModulesCount}/{context.totalModulesCount}
           </span>
           <span
             className={`rounded-full px-2 py-0.5 font-medium ${
               context.credentialIssued
-                ? 'bg-emerald-50 text-verify-700'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25'
+                : 'bg-slate-800 text-slate-400'
             }`}
           >
             {context.credentialIssued ? 'Credencial Stellar' : 'Credencial pendiente'}
@@ -96,7 +96,7 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4 max-h-[420px]">
+      <div className="max-h-[420px] flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -106,7 +106,7 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
               className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                 msg.role === 'user'
                   ? 'bg-cobalt-600 text-white'
-                  : 'border border-slate-200 bg-slate-50 text-ink'
+                  : 'border border-slate-800 bg-surfaceAlt text-slate-200'
               }`}
             >
               <p>{msg.content}</p>
@@ -114,31 +114,31 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
                 <button
                   type="button"
                   onClick={() => onNavigate(msg.suggestedAction!.targetRoute)}
-                  className="mt-2.5 inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-cobalt-700 shadow-sm ring-1 ring-slate-200 hover:bg-blue-50"
+                  className="mt-2.5 inline-flex items-center gap-1 rounded-lg bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-300 ring-1 ring-blue-400/30 transition hover:bg-blue-500/25"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   {msg.suggestedAction.label}
                 </button>
               )}
             </div>
-            <span className="mt-1 px-1 text-[10px] text-slate-400">{msg.timestamp}</span>
+            <span className="mt-1 px-1 text-[10px] text-slate-500">{msg.timestamp}</span>
           </div>
         ))}
         {thinking && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+          <div className="rounded-xl border border-slate-800 bg-surfaceAlt px-3 py-2 text-xs text-slate-400">
             Analizando tu paso actual…
           </div>
         )}
       </div>
 
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-slate-800 p-3">
         <div className="mb-2.5 flex flex-wrap gap-1.5">
           {quickPrompts.map((prompt) => (
             <button
               key={prompt}
               type="button"
               onClick={() => void sendQuestion(prompt)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-left text-xs text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-cobalt-700"
+              className="rounded-lg border border-slate-800 bg-canvas/70 px-2.5 py-1 text-left text-xs text-slate-300 transition hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-200"
             >
               {prompt}
             </button>
@@ -151,12 +151,12 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Consultá sobre tu clase o paso on-chain…"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink placeholder:text-slate-400 focus:border-cobalt-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
           <button
             type="submit"
             disabled={thinking || !input.trim()}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cobalt-600 text-white transition hover:bg-cobalt-700 disabled:opacity-50"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-cobalt-600 text-white transition hover:bg-cobalt-500 disabled:opacity-50"
             aria-label="Enviar consulta"
           >
             <Send className="h-4 w-4" />

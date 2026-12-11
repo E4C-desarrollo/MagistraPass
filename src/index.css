@@ -3,9 +3,13 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    background-color: #f7f9fc;
-    color: #101b36;
+    background-color: #0b1120;
+    color: #f1f5f9;
   }
 }
