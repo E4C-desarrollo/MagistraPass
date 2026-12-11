@@ -40,3 +40,4 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.04** — Live **Stellar Testnet** on-chain credential issuance via serverless endpoint (`api/stellar/issue-credential.ts`) recording SHA-256 `manage_data` + `Memo.text`, plus real-time public verification against **Stellar Horizon Testnet** (`/?tx=<hash>`) and Stellar Expert links.
 - **V0.05** — Official **Pollar** embedded wallet SDK integration (`@pollar/react` + `@pollar/core`) with `<PollarProvider>`, native login/balance modals, and Stellar wallet checkout wiring.
 - **V0.06** — Plain-language, beginner-friendly Educator User Manual (`MANUAL_DE_USUARIO.md`) linked from `README.md`.
+- **V0.07** — In-app **Guía** button & interactive plain-language step-by-step User Guide modal (`UserGuideModal.tsx`) accessible from any screen.

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  HelpCircle,
   Lock,
   LogOut,
   QrCode,
@@ -20,6 +21,7 @@ import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { PollarAuthModal } from './components/PollarAuthModal';
 import { useMagistraPollar } from './components/PollarRootProvider';
+import { UserGuideModal } from './components/UserGuideModal';
 import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
@@ -45,6 +47,7 @@ export default function App() {
 
   const [session, setSession] = useState<EducatorSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [guideModalOpen, setGuideModalOpen] = useState(false);
 
   // Sync live @pollar/react embedded wallet session when VITE_POLLAR_PUBLISHABLE_KEY is active
   useEffect(() => {
@@ -311,6 +314,16 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGuideModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
+              title="Abrir manual de usuario paso a paso"
+            >
+              <HelpCircle className="h-4 w-4 text-blue-400" />
+              Guía
+            </button>
+
             {session ? (
               <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-3 py-1.5">
                 <button
@@ -998,6 +1011,12 @@ export default function App() {
         open={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onAuthenticated={(newSession) => setSession(newSession)}
+      />
+
+      <UserGuideModal
+        open={guideModalOpen}
+        onClose={() => setGuideModalOpen(false)}
+        onNavigate={setRoute}
       />
     </div>
   );
