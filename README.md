@@ -29,8 +29,9 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Blockchain & Custody:** Stellar Network / Soroban, Pollar (auth, payments & wallet custody)
 - **AI Layer:** Context-aware LLM assistant scoped to educator workflow state
 
-## Live Demo
+## Live Demo & User Guide
 - **Production URL:** [https://magistrapass.vercel.app](https://magistrapass.vercel.app)
+- **Manual de Usuario (Español):** [MANUAL_DE_USUARIO.md](MANUAL_DE_USUARIO.md)
 
 ## Version History (Changelog)
 - **V0.01** — Initial repository setup, Dec 20 launch roadmap, `.cursorrules`, `AGENTS.md`, and MagistraPass-aligned skills (strictly educator-only scope).
@@ -38,3 +39,4 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.03** — Dark mode UI redesign (`#0B1120` / `#111A2E` palette) for comfortable low-glare reading while keeping high-contrast QR scanning.
 - **V0.04** — Live **Stellar Testnet** on-chain credential issuance via serverless endpoint (`api/stellar/issue-credential.ts`) recording SHA-256 `manage_data` + `Memo.text`, plus real-time public verification against **Stellar Horizon Testnet** (`/?tx=<hash>`) and Stellar Expert links.
 - **V0.05** — Official **Pollar** embedded wallet SDK integration (`@pollar/react` + `@pollar/core`) with `<PollarProvider>`, native login/balance modals, and Stellar wallet checkout wiring.
+- **V0.06** — Plain-language, beginner-friendly Educator User Manual (`MANUAL_DE_USUARIO.md`) linked from `README.md`.
