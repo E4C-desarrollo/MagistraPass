@@ -41,3 +41,4 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.05** — Official **Pollar** embedded wallet SDK integration (`@pollar/react` + `@pollar/core`) with `<PollarProvider>`, native login/balance modals, and Stellar wallet checkout wiring.
 - **V0.06** — Plain-language, beginner-friendly Educator User Manual (`MANUAL_DE_USUARIO.md`) linked from `README.md`.
 - **V0.07** — In-app **Guía** button & interactive plain-language step-by-step User Guide modal (`UserGuideModal.tsx`) accessible from any screen.
+- **V0.08** — Persistence layer (`src/services/storage.ts`) with `@supabase/supabase-js` RLS sync (`educator_profiles`, `course_enrollments`, `module_progress`, `stellar_credentials`, `toolkit_entitlements`) + automatic browser state persistence so educator progress, credentials, and toolkit unlock survive page reloads (zero private keys stored).

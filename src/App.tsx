@@ -25,6 +25,16 @@ import { UserGuideModal } from './components/UserGuideModal';
 import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
+import {
+  clearLocalEducatorState,
+  isSupabaseConfigured,
+  loadLocalEducatorState,
+  saveLocalEducatorState,
+  syncCredentialToSupabase,
+  syncEducatorProfileToSupabase,
+  syncEnrollmentToSupabase,
+  syncModuleProgressToSupabase,
+} from './services/storage';
 import type {
   AIWorkflowContext,
   AppRoute,
@@ -45,7 +55,11 @@ export default function App() {
 
   const pollar = useMagistraPollar();
 
-  const [session, setSession] = useState<EducatorSession | null>(null);
+  const initialPersisted = useMemo(() => loadLocalEducatorState(), []);
+
+  const [session, setSession] = useState<EducatorSession | null>(
+    () => initialPersisted?.session ?? null
+  );
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
 
@@ -82,17 +96,45 @@ export default function App() {
     setAuthModalOpen(true);
   }
 
-  const [selectedCourseId, setSelectedCourseId] = useState<string>(FEATURED_COURSES[0].id);
-  const [receipt, setReceipt] = useState<CheckoutReceipt | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(
+    () => initialPersisted?.selectedCourseId ?? FEATURED_COURSES[0].id
+  );
+  const [receipt, setReceipt] = useState<CheckoutReceipt | null>(
+    () => initialPersisted?.receipt ?? null
+  );
   const [checkingOut, setCheckingOut] = useState(false);
 
-  const [completedModuleIds, setCompletedModuleIds] = useState<string[]>([]);
-  const [moduleNotes, setModuleNotes] = useState<Record<string, string>>({});
+  const [completedModuleIds, setCompletedModuleIds] = useState<string[]>(
+    () => initialPersisted?.completedModuleIds ?? []
+  );
+  const [moduleNotes, setModuleNotes] = useState<Record<string, string>>(
+    () => initialPersisted?.moduleNotes ?? {}
+  );
 
-  const [credential, setCredential] = useState<StellarCredential | null>(null);
+  const [credential, setCredential] = useState<StellarCredential | null>(
+    () => initialPersisted?.credential ?? null
+  );
   const [issuingCredential, setIssuingCredential] = useState(false);
   const [issueError, setIssueError] = useState<string | null>(null);
   const [copiedToolkitId, setCopiedToolkitId] = useState<string | null>(null);
+
+  // Persist non-sensitive educator workflow state across refreshes (zero private keys)
+  useEffect(() => {
+    saveLocalEducatorState({
+      session,
+      selectedCourseId,
+      receipt,
+      completedModuleIds,
+      moduleNotes,
+      credential,
+    });
+  }, [session, selectedCourseId, receipt, completedModuleIds, moduleNotes, credential]);
+
+  useEffect(() => {
+    if (session) {
+      void syncEducatorProfileToSupabase(session);
+    }
+  }, [session]);
 
   const [verifyTxInput, setVerifyTxInput] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -179,15 +221,15 @@ export default function App() {
         courseId: course.id,
         amountUsdc: course.priceUsdcStellar,
       });
-      setReceipt(
-        livePaymentHash
-          ? {
-              ...nextReceipt,
-              paymentTxHash: livePaymentHash,
-              provider: 'Pollar Checkout (Stellar)',
-            }
-          : nextReceipt
-      );
+      const finalReceipt: CheckoutReceipt = livePaymentHash
+        ? {
+            ...nextReceipt,
+            paymentTxHash: livePaymentHash,
+            provider: 'Pollar Checkout (Stellar)',
+          }
+        : nextReceipt;
+      setReceipt(finalReceipt);
+      void syncEnrollmentToSupabase(finalReceipt);
       setCompletedModuleIds([]);
       setCredential(null);
       setRoute('course');
@@ -197,9 +239,16 @@ export default function App() {
   }
 
   function toggleModuleCompletion(moduleId: string) {
+    const nextCompleted = !completedModuleIds.includes(moduleId);
     setCompletedModuleIds((prev) =>
       prev.includes(moduleId) ? prev.filter((id) => id !== moduleId) : [...prev, moduleId]
     );
+    void syncModuleProgressToSupabase({
+      courseId: activeCourse.id,
+      moduleId,
+      completed: nextCompleted,
+      educatorNote: moduleNotes[moduleId] ?? '',
+    });
   }
 
   async function handleIssueCredential() {
@@ -212,6 +261,7 @@ export default function App() {
         course: activeCourse,
       });
       setCredential(issued);
+      void syncCredentialToSupabase(issued);
       setVerifyTxInput(issued.transactionHash);
       void runLiveHorizonVerification(issued.transactionHash);
     } catch (err) {
@@ -242,9 +292,11 @@ export default function App() {
     if (pollar.isLivePollar && pollar.isAuthenticated) {
       pollar.logout();
     }
+    clearLocalEducatorState();
     setSession(null);
     setReceipt(null);
     setCompletedModuleIds([]);
+    setModuleNotes({});
     setCredential(null);
     setRoute('marketplace');
   }
@@ -1018,6 +1070,13 @@ export default function App() {
         onClose={() => setGuideModalOpen(false)}
         onNavigate={setRoute}
       />
+
+      <footer className="border-t border-slate-800/80 bg-surface/50 py-4 text-center text-xs text-slate-500">
+        MagistraPass · Plataforma exclusiva para docentes activos ·{' '}
+        {isSupabaseConfigured()
+          ? 'Persistencia sincronizada con Supabase RLS (sin claves privadas)'
+          : 'Progreso guardado automáticamente en este navegador · Listo para Supabase RLS'}
+      </footer>
     </div>
   );
 }
