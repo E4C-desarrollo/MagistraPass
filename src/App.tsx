@@ -19,6 +19,7 @@ import {
 import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { PollarAuthModal } from './components/PollarAuthModal';
+import { useMagistraPollar } from './components/PollarRootProvider';
 import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
@@ -40,8 +41,43 @@ export default function App() {
     return 'marketplace';
   });
 
+  const pollar = useMagistraPollar();
+
   const [session, setSession] = useState<EducatorSession | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  // Sync live @pollar/react embedded wallet session when VITE_POLLAR_PUBLISHABLE_KEY is active
+  useEffect(() => {
+    if (!pollar.isLivePollar) return;
+
+    if (pollar.isAuthenticated && pollar.walletAddress) {
+      setSession((prev) => {
+        if (prev && prev.stellarPublicKey === pollar.walletAddress && prev.mode === 'live-pollar') {
+          return prev;
+        }
+        return {
+          educatorId: `pollar_${pollar.walletAddress!.slice(0, 12)}`,
+          fullName: prev?.fullName || 'Docente Verificado (Pollar)',
+          email: prev?.email || 'docente@magistrapass.app',
+          institution: prev?.institution || 'MagistraPass Educator',
+          specialty: prev?.specialty || 'Formación Docente',
+          stellarPublicKey: pollar.walletAddress!,
+          authProvider: pollar.walletProvider === 'google' ? 'pollar-google' : 'pollar-email',
+          mode: 'live-pollar',
+        };
+      });
+    } else if (!pollar.isAuthenticated) {
+      setSession((prev) => (prev?.mode === 'live-pollar' ? null : prev));
+    }
+  }, [pollar.isLivePollar, pollar.isAuthenticated, pollar.walletAddress, pollar.walletProvider]);
+
+  function handleOpenAuth() {
+    if (pollar.isLivePollar) {
+      pollar.openLoginModal();
+      return;
+    }
+    setAuthModalOpen(true);
+  }
 
   const [selectedCourseId, setSelectedCourseId] = useState<string>(FEATURED_COURSES[0].id);
   const [receipt, setReceipt] = useState<CheckoutReceipt | null>(null);
@@ -121,18 +157,34 @@ export default function App() {
     setSelectedCourseId(course.id);
 
     if (!session) {
-      setAuthModalOpen(true);
+      handleOpenAuth();
       return;
     }
 
     setCheckingOut(true);
     try {
+      let livePaymentHash: string | null = null;
+      if (pollar.isLivePollar && pollar.isAuthenticated) {
+        const outcome = await pollar.sendCoursePayment('1');
+        if (outcome && 'hash' in outcome && typeof outcome.hash === 'string') {
+          livePaymentHash = outcome.hash;
+        }
+      }
+
       const nextReceipt = await executePollarCheckout({
         session,
         courseId: course.id,
         amountUsdc: course.priceUsdcStellar,
       });
-      setReceipt(nextReceipt);
+      setReceipt(
+        livePaymentHash
+          ? {
+              ...nextReceipt,
+              paymentTxHash: livePaymentHash,
+              provider: 'Pollar Checkout (Stellar)',
+            }
+          : nextReceipt
+      );
       setCompletedModuleIds([]);
       setCredential(null);
       setRoute('course');
@@ -184,6 +236,9 @@ export default function App() {
   }
 
   function handleSignOut() {
+    if (pollar.isLivePollar && pollar.isAuthenticated) {
+      pollar.logout();
+    }
     setSession(null);
     setReceipt(null);
     setCompletedModuleIds([]);
@@ -258,15 +313,30 @@ export default function App() {
           <div className="flex items-center gap-2">
             {session ? (
               <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-3 py-1.5">
-                <div className="text-right">
-                  <p className="text-xs font-semibold text-slate-100">{session.fullName}</p>
-                  <p
-                    className="font-mono text-[11px] text-verify-400"
-                    title={session.stellarPublicKey}
-                  >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pollar.isLivePollar) pollar.openWalletBalanceModal();
+                  }}
+                  className="text-right"
+                  title={
+                    pollar.isLivePollar
+                      ? 'Ver balance y billetera en Pollar'
+                      : session.stellarPublicKey
+                  }
+                >
+                  <p className="text-xs font-semibold text-slate-100">
+                    {session.fullName}
+                    {session.mode === 'live-pollar' && (
+                      <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-verify-400">
+                        Pollar Live
+                      </span>
+                    )}
+                  </p>
+                  <p className="font-mono text-[11px] text-verify-400">
                     {shortenStellarAddress(session.stellarPublicKey)}
                   </p>
-                </div>
+                </button>
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -280,7 +350,7 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
+                onClick={handleOpenAuth}
                 className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-500"
               >
                 <Wallet className="h-4 w-4" />
