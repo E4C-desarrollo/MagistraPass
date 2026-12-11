@@ -8,8 +8,7 @@ export const FEATURED_COURSES: Course[] = [
       'Curso práctico y pack de estudio para docentes activos: integrá asistentes de IA en tu planificación sin perder rigor pedagógico ni depender de archivos PDF sueltos.',
     instructor: 'Equipo Pedagógico MagistraPass · E4C',
     durationHours: 6,
-    priceUsd: 24,
-    priceUsdcStellar: 24,
+    priceArs: 29900,
     level: 'Inicial',
     studyPackItems: [
       'Guía práctica de diseño inverso asistido por IA',
@@ -60,8 +59,7 @@ export const FEATURED_COURSES: Course[] = [
       'Aprendé cómo respaldar tu trayectoria de formación docente con credenciales verificables en Stellar y aprovechar tu billetera Pollar en alianzas institucionales.',
     instructor: 'Arquitectura & Educación MagistraPass',
     durationHours: 4,
-    priceUsd: 19,
-    priceUsdcStellar: 19,
+    priceArs: 23900,
     level: 'Intermedio',
     studyPackItems: [
       'Manual visual de credenciales verificables vs. certificados PDF estáticos',

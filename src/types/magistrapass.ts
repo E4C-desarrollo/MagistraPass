@@ -27,8 +27,7 @@ export interface Course {
   subtitle: string;
   instructor: string;
   durationHours: number;
-  priceUsd: number;
-  priceUsdcStellar: number;
+  priceArs: number;
   level: 'Inicial' | 'Intermedio' | 'Avanzado';
   studyPackItems: string[];
   credentialTitle: string;
@@ -38,7 +37,10 @@ export interface Course {
 export interface CheckoutReceipt {
   receiptId: string;
   courseId: string;
+  amountArs: number;
   amountUsdc: number;
+  exchangeRateArsPerUsd: number;
+  rateSource: string;
   stellarPublicKey: string;
   paymentTxHash: string;
   paidAt: string;

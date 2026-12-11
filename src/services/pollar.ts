@@ -88,19 +88,25 @@ export async function signInWithPollar(input: PollarSignInInput): Promise<Educat
 export async function executePollarCheckout(params: {
   session: EducatorSession;
   courseId: string;
+  amountArs: number;
   amountUsdc: number;
+  exchangeRateArsPerUsd: number;
+  rateSource: string;
 }): Promise<CheckoutReceipt> {
   await new Promise((resolve) => setTimeout(resolve, 650));
 
   const paidAt = new Date().toISOString();
   const paymentTxHash = generateTxHash(
-    `pay:${params.session.stellarPublicKey}:${params.courseId}:${params.amountUsdc}:${paidAt}`
+    `pay:${params.session.stellarPublicKey}:${params.courseId}:${params.amountArs}:${params.amountUsdc}:${paidAt}`
   );
 
   return {
     receiptId: `RCP-${paymentTxHash.slice(0, 8).toUpperCase()}`,
     courseId: params.courseId,
+    amountArs: params.amountArs,
     amountUsdc: params.amountUsdc,
+    exchangeRateArsPerUsd: params.exchangeRateArsPerUsd,
+    rateSource: params.rateSource,
     stellarPublicKey: params.session.stellarPublicKey,
     paymentTxHash,
     paidAt,

@@ -24,6 +24,14 @@ import { useMagistraPollar } from './components/PollarRootProvider';
 import { UserGuideModal } from './components/UserGuideModal';
 import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
+import {
+  convertArsToUsdc,
+  DEFAULT_BNA_RATE,
+  fetchBnaOfficialRate,
+  formatArs,
+  formatUsdc,
+  type BnaExchangeRate,
+} from './services/rates';
 import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
 import {
   clearLocalEducatorState,
@@ -99,6 +107,17 @@ export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState<string>(
     () => initialPersisted?.selectedCourseId ?? FEATURED_COURSES[0].id
   );
+  const [bnaRate, setBnaRate] = useState<BnaExchangeRate>(DEFAULT_BNA_RATE);
+
+  useEffect(() => {
+    let active = true;
+    void fetchBnaOfficialRate().then((rate) => {
+      if (active) setBnaRate(rate);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [receipt, setReceipt] = useState<CheckoutReceipt | null>(
     () => initialPersisted?.receipt ?? null
   );
@@ -216,10 +235,14 @@ export default function App() {
         }
       }
 
+      const usdcEquivalent = convertArsToUsdc(course.priceArs, bnaRate.sell);
       const nextReceipt = await executePollarCheckout({
         session,
         courseId: course.id,
-        amountUsdc: course.priceUsdcStellar,
+        amountArs: course.priceArs,
+        amountUsdc: usdcEquivalent,
+        exchangeRateArsPerUsd: bnaRate.sell,
+        rateSource: bnaRate.source,
       });
       const finalReceipt: CheckoutReceipt = livePaymentHash
         ? {
@@ -464,9 +487,18 @@ export default function App() {
 
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold text-slate-100">
-                    Cursos y Packs de Estudio para Docentes Activos
-                  </h2>
+                  <div>
+                    <h2 className="text-lg font-semibold text-slate-100">
+                      Cursos y Packs de Estudio para Docentes Activos
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-400">
+                      Precios en Pesos Argentinos (ARS) con equivalencia en vivo en USDC ·{' '}
+                      <span className="font-medium text-verify-400">
+                        {bnaRate.source}: {formatArs(bnaRate.sell)} / USD
+                      </span>
+                      {bnaRate.live ? ' (en vivo)' : ''}
+                    </p>
+                  </div>
                   <span className="text-xs text-slate-400">
                     Uso exclusivo docente · Cero datos de alumnos
                   </span>
@@ -475,6 +507,7 @@ export default function App() {
                 <div className="grid grid-cols-1 gap-5">
                   {FEATURED_COURSES.map((course) => {
                     const isOwned = receipt?.courseId === course.id;
+                    const usdcEquivalent = convertArsToUsdc(course.priceArs, bnaRate.sell);
                     return (
                       <article
                         key={course.id}
@@ -500,10 +533,13 @@ export default function App() {
 
                           <div className="rounded-xl border border-slate-700/80 bg-canvas px-4 py-3 text-right">
                             <span className="block text-2xl font-bold text-slate-50">
-                              ${course.priceUsd}
+                              {formatArs(course.priceArs)}
                             </span>
-                            <span className="block text-xs text-slate-400">
-                              {course.priceUsdcStellar} USDC (Stellar)
+                            <span className="block text-xs font-medium text-verify-400">
+                              ≈ {formatUsdc(usdcEquivalent)} USDC (Stellar)
+                            </span>
+                            <span className="mt-0.5 block text-[10px] text-slate-400">
+                              Ref. BNA Oficial Venta
                             </span>
                           </div>
                         </div>
