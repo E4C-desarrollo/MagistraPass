@@ -1,6 +1,6 @@
 import type { AIMessage, AIWorkflowContext } from '../types/magistrapass';
 
-const AI_PROXY_ENDPOINT = import.meta.env.VITE_AI_API_ENDPOINT?.trim() || '';
+const AI_PROXY_ENDPOINT = import.meta.env.VITE_AI_API_ENDPOINT?.trim() || '/api/assistant';
 
 /**
  * OWASP A03: Sanitize raw multiline user input before passing to external APIs or logs.
@@ -144,8 +144,8 @@ function buildLocalContextualReply(
 
 /**
  * Context-aware educator AI query.
- * If VITE_AI_API_ENDPOINT is configured, delegates to a secure backend proxy (API keys stay server-side).
- * Otherwise responds immediately with the local workflow-scoped educator guide.
+ * Calls the secure server-side /api/assistant proxy (API keys stay strictly server-side, OWASP A05).
+ * Gracefully falls back to the local workflow-scoped educator guide if no LLM key is set yet.
  */
 export async function askEducatorAssistant(
   rawPrompt: string,
@@ -153,33 +153,33 @@ export async function askEducatorAssistant(
 ): Promise<AIMessage> {
   const sanitizedPrompt = sanitizeEducatorPrompt(rawPrompt);
 
-  if (AI_PROXY_ENDPOINT) {
-    try {
-      const response = await fetch(AI_PROXY_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: sanitizedPrompt,
-          workflowContext: context,
-        }),
-      });
-      if (response.ok) {
-        const data = (await response.json()) as { reply?: string };
-        if (data.reply) {
-          return {
-            id: `ai_${Date.now()}`,
-            role: 'assistant',
-            content: data.reply,
-            timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
-          };
-        }
+  try {
+    const response = await fetch(AI_PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: sanitizedPrompt,
+        workflowContext: context,
+      }),
+    });
+    if (response.ok) {
+      const data = (await response.json()) as { reply?: string | null };
+      if (data.reply) {
+        const localHint = buildLocalContextualReply(sanitizedPrompt, context);
+        return {
+          id: `ai_${Date.now()}`,
+          role: 'assistant',
+          content: data.reply,
+          suggestedAction: localHint.suggestedAction,
+          timestamp: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+        };
       }
-    } catch {
-      // Graceful fallback to local workflow-scoped assistant
     }
+  } catch {
+    // Graceful fallback to local workflow-scoped assistant
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 260));
+  await new Promise((resolve) => setTimeout(resolve, 220));
   const local = buildLocalContextualReply(sanitizedPrompt, context);
 
   return {
