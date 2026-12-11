@@ -29,6 +29,7 @@ export function CredentialPassCard({ credential, onOpenPublicVerify }: Credentia
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-400/30">
             <ShieldCheck className="h-3.5 w-3.5" />
             Verificada on-chain · {credential.network}
+            {credential.ledger ? ` · Ledger #${credential.ledger}` : ''}
           </div>
           <span className="font-mono text-xs text-slate-300">{credential.verificationCode}</span>
         </div>
@@ -67,7 +68,7 @@ export function CredentialPassCard({ credential, onOpenPublicVerify }: Credentia
             </div>
           </div>
           <div>
-            <dt className="text-xs text-slate-400">Hash de transacción Stellar</dt>
+            <dt className="text-xs text-slate-400">Hash de transacción Stellar (en vivo)</dt>
             <dd className="mt-0.5 break-all font-mono text-xs text-slate-300">
               {credential.transactionHash}
             </dd>
@@ -106,7 +107,7 @@ export function CredentialPassCard({ credential, onOpenPublicVerify }: Credentia
               onClick={onOpenPublicVerify}
               className="inline-flex items-center gap-1.5 rounded-lg bg-verify-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-verify-500"
             >
-              Ver vista pública (QR)
+              Verificar en vivo (Horizon)
             </button>
           )}
         </div>
@@ -117,7 +118,7 @@ export function CredentialPassCard({ credential, onOpenPublicVerify }: Credentia
           rel="noreferrer"
           className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 hover:underline"
         >
-          Stellar Expert
+          Ver en Stellar Expert
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>

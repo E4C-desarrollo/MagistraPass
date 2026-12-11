@@ -53,6 +53,9 @@ export interface StellarCredential {
   educatorName: string;
   educatorSpecialty: string;
   stellarPublicKey: string;
+  issuerPublicKey?: string;
+  credentialDigest?: string;
+  ledger?: number;
   network: 'Stellar Testnet' | 'Stellar Mainnet';
   transactionHash: string;
   assetCode: string;
@@ -60,6 +63,20 @@ export interface StellarCredential {
   explorerUrl: string;
   verificationUrl: string;
   status: 'verified-on-chain';
+  onChainMode: 'live-testnet' | 'local-preview';
+}
+
+export interface LiveStellarVerification {
+  verified: boolean;
+  transactionHash: string;
+  ledger: number;
+  createdAt: string;
+  memo: string;
+  issuerPublicKey: string;
+  educatorWallet: string | null;
+  credentialDigestHex: string | null;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  explorerUrl: string;
 }
 
 export interface ToolkitResource {

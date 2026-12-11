@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Award,
   BookOpen,
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
   Lock,
   LogOut,
   QrCode,
+  Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -19,19 +21,21 @@ import { CredentialPassCard } from './components/CredentialPassCard';
 import { PollarAuthModal } from './components/PollarAuthModal';
 import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
-import { issueStellarCredential } from './services/stellar';
+import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
 import type {
   AIWorkflowContext,
   AppRoute,
   CheckoutReceipt,
   EducatorSession,
+  LiveStellarVerification,
   StellarCredential,
 } from './types/magistrapass';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('verify=')) {
-      return 'verify';
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('tx') || params.has('verify')) return 'verify';
     }
     return 'marketplace';
   });
@@ -48,7 +52,42 @@ export default function App() {
 
   const [credential, setCredential] = useState<StellarCredential | null>(null);
   const [issuingCredential, setIssuingCredential] = useState(false);
+  const [issueError, setIssueError] = useState<string | null>(null);
   const [copiedToolkitId, setCopiedToolkitId] = useState<string | null>(null);
+
+  const [verifyTxInput, setVerifyTxInput] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('tx') ?? '';
+    }
+    return '';
+  });
+  const [verifyingLive, setVerifyingLive] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [liveVerification, setLiveVerification] = useState<LiveStellarVerification | null>(null);
+
+  async function runLiveHorizonVerification(txHash: string) {
+    setVerifyError(null);
+    setVerifyingLive(true);
+    try {
+      const result = await verifyStellarTransaction(txHash);
+      setLiveVerification(result);
+    } catch (err) {
+      setLiveVerification(null);
+      setVerifyError(
+        err instanceof Error ? err.message : 'No se pudo verificar la transacción en Stellar.'
+      );
+    } finally {
+      setVerifyingLive(false);
+    }
+  }
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const txParam = new URLSearchParams(window.location.search).get('tx');
+    if (txParam) {
+      void runLiveHorizonVerification(txParam);
+    }
+  }, []);
 
   const activeCourse = useMemo(
     () => FEATURED_COURSES.find((c) => c.id === selectedCourseId) ?? FEATURED_COURSES[0],
@@ -110,6 +149,7 @@ export default function App() {
 
   async function handleIssueCredential() {
     if (!session || !allModulesCompleted) return;
+    setIssueError(null);
     setIssuingCredential(true);
     try {
       const issued = await issueStellarCredential({
@@ -117,9 +157,20 @@ export default function App() {
         course: activeCourse,
       });
       setCredential(issued);
+      setVerifyTxInput(issued.transactionHash);
+      void runLiveHorizonVerification(issued.transactionHash);
+    } catch (err) {
+      setIssueError(
+        err instanceof Error ? err.message : 'No se pudo emitir la credencial en Stellar Testnet.'
+      );
     } finally {
       setIssuingCredential(false);
     }
+  }
+
+  function handleVerifySubmit(e: FormEvent) {
+    e.preventDefault();
+    void runLiveHorizonVerification(verifyTxInput);
   }
 
   async function handleCopyToolkit(id: string, content: string) {
@@ -578,7 +629,7 @@ export default function App() {
                         >
                           <Sparkles className="h-4 w-4" />
                           {issuingCredential
-                            ? 'Registrando en Stellar…'
+                            ? 'Confirmando en Stellar Testnet…'
                             : 'Reclamar credencial en Stellar'}
                         </button>
                       ) : (
@@ -591,6 +642,15 @@ export default function App() {
                         </button>
                       )}
                     </div>
+
+                    {issueError && (
+                      <p
+                        className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+                        role="alert"
+                      >
+                        {issueError}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="mt-6 space-y-5">
@@ -737,38 +797,113 @@ export default function App() {
             </section>
           )}
 
-          {/* ROUTE 5: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION */}
+          {/* ROUTE 5: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
           {route === 'verify' && (
-            <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
-              <div className="flex items-center gap-2.5">
-                <QrCode className="h-5 w-5 text-verify-400" />
-                <h1 className="text-2xl font-bold text-slate-50">
-                  Verificación Pública de Credencial Docente
-                </h1>
-              </div>
-              <p className="mt-1.5 text-sm text-slate-300">
-                Cualquier institución educativa o alianza cultural (como futuros pases de{' '}
-                <em>Casa de la Cultura</em>) puede validar la autenticidad de una credencial
-                MagistraPass en Stellar sin integraciones complejas.
-              </p>
-
-              {credential ? (
-                <div className="mt-6 space-y-4">
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-verify-400">
-                    <ShieldCheck className="h-5 w-5 shrink-0" />
-                    Credencial auténtica registrada en {credential.network} para{' '}
-                    {credential.educatorName}.
-                  </div>
-                  <CredentialPassCard credential={credential} />
+            <section className="space-y-5 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <QrCode className="h-5 w-5 text-verify-400" />
+                  <h1 className="text-2xl font-bold text-slate-50">
+                    Verificación Pública en Vivo (Stellar Horizon Testnet)
+                  </h1>
                 </div>
-              ) : (
-                <div className="mt-6 rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
+                <p className="mt-1.5 text-sm text-slate-300">
+                  Cualquier institución educativa o alianza cultural (como futuros pases de{' '}
+                  <em>Casa de la Cultura</em>) puede validar una credencial MagistraPass consultando
+                  directamente la red Stellar sin integraciones ni cuentas previas.
+                </p>
+              </div>
+
+              <form onSubmit={handleVerifySubmit} className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={verifyTxInput}
+                  onChange={(e) => setVerifyTxInput(e.target.value)}
+                  placeholder="Pegá el hash de transacción Stellar Testnet (64 caracteres hex)…"
+                  className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3.5 py-2.5 font-mono text-xs text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                />
+                <button
+                  type="submit"
+                  disabled={verifyingLive || !verifyTxInput.trim()}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cobalt-500 disabled:opacity-50"
+                >
+                  <Search className="h-4 w-4" />
+                  {verifyingLive ? 'Consultando Horizon…' : 'Verificar en Stellar'}
+                </button>
+              </form>
+
+              {verifyError && (
+                <p
+                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300"
+                  role="alert"
+                >
+                  {verifyError}
+                </p>
+              )}
+
+              {liveVerification && (
+                <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-verify-400">
+                      <ShieldCheck className="h-5 w-5 shrink-0" />
+                      Transacción verificada en vivo en {liveVerification.network} (Ledger #
+                      {liveVerification.ledger})
+                    </div>
+                    <a
+                      href={liveVerification.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-300 hover:underline"
+                    >
+                      Abrir en Stellar Expert
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+
+                  <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                    <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
+                      <dt className="text-slate-400">Código de credencial (Memo on-chain)</dt>
+                      <dd className="mt-1 font-mono text-sm font-semibold text-slate-100">
+                        {liveVerification.memo || '—'}
+                      </dd>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
+                      <dt className="text-slate-400">Fecha confirmada en ledger</dt>
+                      <dd className="mt-1 font-medium text-slate-100">
+                        {new Date(liveVerification.createdAt).toLocaleString('es-AR')}
+                      </dd>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
+                      <dt className="text-slate-400">Billetera docente vinculada (manage_data)</dt>
+                      <dd className="mt-1 break-all font-mono text-verify-400">
+                        {liveVerification.educatorWallet ?? 'No declarada'}
+                      </dd>
+                    </div>
+                    <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
+                      <dt className="text-slate-400">Cuenta emisora MagistraPass</dt>
+                      <dd className="mt-1 break-all font-mono text-slate-300">
+                        {liveVerification.issuerPublicKey}
+                      </dd>
+                    </div>
+                    {liveVerification.credentialDigestHex && (
+                      <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3 sm:col-span-2">
+                        <dt className="text-slate-400">Digest SHA-256 registrado on-chain</dt>
+                        <dd className="mt-1 break-all font-mono text-slate-300">
+                          {liveVerification.credentialDigestHex}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              )}
+
+              {credential && <CredentialPassCard credential={credential} />}
+
+              {!credential && !liveVerification && !verifyingLive && (
+                <div className="rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
                   <p className="text-sm font-medium text-slate-200">
-                    Aún no hay una credencial emitida en esta sesión para verificar.
-                  </p>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Completá el flujo (Checkout Pollar → Módulos del curso → Emitir en Stellar) para
-                    generar tu enlace y QR verificables.
+                    Emití una credencial en Stellar Testnet o pegá un hash arriba para consultarlo
+                    en vivo contra Stellar Horizon.
                   </p>
                   <button
                     type="button"
