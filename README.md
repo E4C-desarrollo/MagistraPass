@@ -1,0 +1,30 @@
+# MagistraPass
+
+**AI-guided educator marketplace & verifiable credentialing platform built on Stellar and Pollar.**
+
+## The Problem
+Educators invest time and money in courses and study materials that end in static PDFs or certificates stored locally on a device. If the device fails, gets replaced, or a third party needs to verify authenticity, the file loses practical value and leaves no ongoing utility after checkout.
+
+## The Solution
+MagistraPass lets active educators sign in, purchase courses and study materials, and use a single active Stellar wallet (managed seamlessly via **Pollar**) to claim tamper-proof on-chain credentials and unlock practical classroom tools — guided step by step by a context-aware AI assistant.
+
+## What We Are Launching on Sunday, December 20 (MVP — Phase 1)
+For the **BAF Ship It Argentina** deadline on **Sunday, December 20, 2026**, we will launch a working end-to-end MVP featuring:
+1. **Seamless Sign-In & Checkout via Pollar:** Educators authenticate and purchase a practical course and classroom study pack without managing raw seed phrases or exposing private keys in Supabase.
+2. **Context-Aware AI Teaching Assistant:** An embedded AI guide that reads the educator's current screen and progress to help apply course concepts in the classroom and complete on-chain actions.
+3. **Verifiable On-Chain Credential on Stellar:** Upon completing the learning path, the educator claims a verifiable credential on Stellar linked to their active wallet, replacing static PDFs and local device files with a public verification link/QR.
+4. **Post-Checkout Wallet Utility (Toolkit Unlock):** The same wallet used at checkout unlocks a curated classroom toolkit (rubrics, lesson templates, and AI prompts) immediately after credential issuance.
+
+## Team & Background
+Built by a 2-person team combining 20+ years in software architecture/systems and pedagogical strategy, with **1+ year of hands-on experience promoting AI and blockchain in schools through E4C**. MagistraPass operates strictly for active educators (B2C/B2B2C), keeping student data completely isolated.
+
+## Roadmap
+- **Phase 1 (Launch — Dec 20):** Educator sign-in & checkout via Pollar, AI contextual guide, Stellar verifiable credentials, and classroom toolkit unlock.
+- **Future 1 (Cultural Alliances):** Linking our verifiable educator pass with cultural institutions (such as *Casa de la Cultura* / Educator Cultural Pass) via zero-integration QR/on-chain verification.
+- **Future 2 (Tokenization & Treasury):** Integrating **Etherfuse** on Stellar alongside advanced educator training in blockchain and tokenization.
+
+## Tech Stack
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Backend & Data:** Node.js / Python, Supabase (metadata & progress only — zero private keys stored)
+- **Blockchain & Custody:** Stellar Network / Soroban, Pollar (auth, payments & wallet custody)
+- **AI Layer:** Context-aware LLM assistant scoped to educator workflow state

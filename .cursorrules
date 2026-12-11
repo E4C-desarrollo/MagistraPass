@@ -1,0 +1,17 @@
+# MagistraPass — Cursor Project Rules
+
+## Product Scope & Boundaries
+- Target audience: Active educators only (B2C/B2B2C). Never create student profiles, minor accounts, or store student PII.
+- Core MVP (Phase 1, deadline Dec 20, 2026):
+  1. Sign-in & payment for courses/study materials via Pollar.
+  2. Context-aware AI assistant guiding the educator through each screen (checkout -> course -> Stellar credential -> toolkit unlock).
+  3. Verifiable credential issuance on Stellar linked to the educator's Pollar wallet.
+  4. Post-payment wallet utility unlocking a classroom toolkit (rubrics, templates, AI workflows).
+- Future 1 (post-hackathon): Cultural pass verification (Casa de la Cultura) via public Stellar credential link/QR.
+- Future 2 (post-hackathon): Etherfuse integration on Stellar + blockchain/tokenization courses.
+
+## Security & Architecture Rules
+- NEVER store private keys, secret seeds, or raw mnemonics in Supabase or frontend storage. Delegate auth, payments, and wallet custody to Pollar.
+- Keep Supabase strictly for user metadata, course progress, toolkit entitlements, and public Stellar wallet addresses / transaction hashes.
+- Keep the AI assistant context-scoped (pass current route, completion status, and wallet/credential state) to minimize token cost and keep responses actionable.
+- Prefer production-ready TypeScript (React + Vite + Tailwind CSS) with clean modular components.
