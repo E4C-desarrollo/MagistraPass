@@ -1,0 +1,96 @@
+export type AppRoute = 'marketplace' | 'course' | 'credential' | 'toolkit' | 'verify';
+
+export interface EducatorSession {
+  educatorId: string;
+  fullName: string;
+  email: string;
+  institution: string;
+  specialty: string;
+  /** Public Stellar account (G...) managed exclusively by Pollar. Never store secret seeds. */
+  stellarPublicKey: string;
+  authProvider: 'pollar-google' | 'pollar-email';
+  mode: 'live-pollar' | 'testnet-demo';
+}
+
+export interface CourseModule {
+  id: string;
+  title: string;
+  durationMinutes: number;
+  summary: string;
+  classroomApplication: string;
+  deliverablePrompt: string;
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  subtitle: string;
+  instructor: string;
+  durationHours: number;
+  priceUsd: number;
+  priceUsdcStellar: number;
+  level: 'Inicial' | 'Intermedio' | 'Avanzado';
+  studyPackItems: string[];
+  credentialTitle: string;
+  modules: CourseModule[];
+}
+
+export interface CheckoutReceipt {
+  receiptId: string;
+  courseId: string;
+  amountUsdc: number;
+  stellarPublicKey: string;
+  paymentTxHash: string;
+  paidAt: string;
+  provider: 'Pollar Checkout (Stellar)';
+}
+
+export interface StellarCredential {
+  verificationCode: string;
+  courseId: string;
+  courseTitle: string;
+  credentialTitle: string;
+  educatorName: string;
+  educatorSpecialty: string;
+  stellarPublicKey: string;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  transactionHash: string;
+  assetCode: string;
+  issuedAt: string;
+  explorerUrl: string;
+  verificationUrl: string;
+  status: 'verified-on-chain';
+}
+
+export interface ToolkitResource {
+  id: string;
+  category: 'Rúbrica' | 'Plantilla de Clase' | 'Workflow de IA';
+  title: string;
+  description: string;
+  estimatedTimeSaved: string;
+  content: string;
+}
+
+export interface AIWorkflowContext {
+  route: AppRoute;
+  educatorConnected: boolean;
+  educatorName: string | null;
+  stellarPublicKey: string | null;
+  activeCourseTitle: string;
+  coursePurchased: boolean;
+  completedModulesCount: number;
+  totalModulesCount: number;
+  credentialIssued: boolean;
+  toolkitUnlocked: boolean;
+}
+
+export interface AIMessage {
+  id: string;
+  role: 'assistant' | 'user';
+  content: string;
+  timestamp: string;
+  suggestedAction?: {
+    label: string;
+    targetRoute: AppRoute;
+  };
+}
