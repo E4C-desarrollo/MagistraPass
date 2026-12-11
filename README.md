@@ -28,3 +28,13 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Backend & Data:** Node.js / Python, Supabase (metadata & progress only — zero private keys stored)
 - **Blockchain & Custody:** Stellar Network / Soroban, Pollar (auth, payments & wallet custody)
 - **AI Layer:** Context-aware LLM assistant scoped to educator workflow state
+
+## Live Demo
+- **Production URL:** [https://magistrapass.vercel.app](https://magistrapass.vercel.app)
+
+## Version History (Changelog)
+- **V0.01** — Initial repository setup, Dec 20 launch roadmap, `.cursorrules`, `AGENTS.md`, and MagistraPass-aligned skills (strictly educator-only scope).
+- **V0.02** — Phase 1 MVP end-to-end scaffolding (React + Vite + TypeScript + Tailwind CSS): educator marketplace & checkout flow, course player, Stellar Credential Pass with QR code, post-checkout Classroom Toolkit unlock, context-aware AI assistant, Supabase RLS schema (`supabase/schema.sql`), and initial Vercel production deploy.
+- **V0.03** — Dark mode UI redesign (`#0B1120` / `#111A2E` palette) for comfortable low-glare reading while keeping high-contrast QR scanning.
+- **V0.04** — Live **Stellar Testnet** on-chain credential issuance via serverless endpoint (`api/stellar/issue-credential.ts`) recording SHA-256 `manage_data` + `Memo.text`, plus real-time public verification against **Stellar Horizon Testnet** (`/?tx=<hash>`) and Stellar Expert links.
+- **V0.05** — Official **Pollar** embedded wallet SDK integration (`@pollar/react` + `@pollar/core`) with `<PollarProvider>`, native login/balance modals, and Stellar wallet checkout wiring.

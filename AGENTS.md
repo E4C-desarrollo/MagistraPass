@@ -25,7 +25,7 @@
 - **Supabase Scope & RLS:** Enforce Row-Level Security (RLS) on all Supabase tables. Keep Supabase limited to educator metadata, course progress, toolkit entitlements, and public Stellar addresses / transaction hashes.
 - **Secret Isolation (OWASP A05):** Backend API keys (LLM providers, Pollar server secrets, Supabase service role) must NEVER be exposed to the frontend or prefixed with `VITE_`.
 - **Input Validation & Prompt Safety (OWASP A03):** Validate all user inputs server-side, sanitize multiline inputs before external API calls, and isolate user input from system instructions in LLM prompts.
-- **Git Commits:** Commit with `Eduandchain <eduandchain@gmail.com>` and verify `npm run build` passes with zero TypeScript/Vite errors before pushing changes.
+- **Git Commits & Versioning:** Commit with `Eduandchain <eduandchain@gmail.com>`, verify `npm run build` passes with zero TypeScript/Vite errors, and increment the version changelog in `README.md` (`V0.01`, `V0.02`, ...) by `+0.01` for every new feature added.
 
 ## 4. Available Project Skills
 Use the skills in `.agents/skills/` and `.cursor/skills/` aligned with MagistraPass:
