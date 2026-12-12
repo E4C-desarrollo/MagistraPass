@@ -38,6 +38,14 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Implementation:** On-chain credential issuance via `api/stellar/issue-credential.ts` (`manage_data` + `Memo.text`) and public verification against Stellar Horizon Testnet.
 - **Testnet Transaction (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5](https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5)
 
+## Soroban Smart Contract (Stellar Testnet)
+- **Contract Path:** `contracts/magistrapass_credentials/` (`src/lib.rs` + unit tests in `src/test.rs`)
+- **Testnet Contract ID:** `CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`
+- **Deploy Transaction:** [https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405](https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405)
+- **Public Function #1 (`claim_educator_credential`):** Enforces `educator.require_auth()`, rejects zero hashes, blocks duplicate claims per `(educator, course_id)`, writes persistent `CredentialRecord`, increments counter, and emits `CredentialClaimed`.
+  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c](https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c)
+- **Run Unit Tests:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (4 passing tests)
+
 ## Version History (Changelog)
 - **V0.01** — Initial repository setup, Dec 20 launch roadmap, `.cursorrules`, `AGENTS.md`, and MagistraPass-aligned skills (strictly educator-only scope).
 - **V0.02** — Phase 1 MVP end-to-end scaffolding (React + Vite + TypeScript + Tailwind CSS): educator marketplace & checkout flow, course player, Stellar Credential Pass with QR code, post-checkout Classroom Toolkit unlock, context-aware AI assistant, Supabase RLS schema (`supabase/schema.sql`), and initial Vercel production deploy.
@@ -50,3 +58,10 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.09** — Secure server-side AI Assistant endpoint (`api/assistant.ts`) supporting Gemini (`GEMINI_API_KEY`) and OpenAI (`OPENAI_API_KEY`) with OWASP A03 prompt-injection isolation, scoped educator workflow context, and graceful local fallback.
 - **V0.10** — Argentine Peso (ARS) pricing with live **USDC (Stellar)** conversion using the official **Banco de la Nación Argentina (BNA)** exchange rate via `api/rates/bna.ts` (15-minute edge cache + automatic fallback).
 - **V0.11** — Executed live **Stellar Testnet** credential transaction from MagistraPass and documented the `stellar.expert` verification link for BAF Ship It Mission 02.
+- **V0.12** — Added official copyright, attribution (`Elsa Miranda — CEO de MagistraPass`), `LICENSE` (source-available / open for attributed forks with commercial & brand rights reserved), `NOTICE`, and copyright footer across the app and user manual.
+- **V0.13** — Added Soroban smart contract (`contracts/magistrapass_credentials`) with `claim_educator_credential` and `unlock_toolkit_pass`, 4 passing Rust unit tests, Testnet deployment (`CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`), and live Testnet invocation of `claim_educator_credential`.
+
+## Authorship, License & Copyright
+- **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**
+- **License:** Open for inspection and attributed non-commercial forks — all commercial, brand, and pedagogical rights reserved. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for full terms.
+- `Copyright © 2026 Elsa Miranda — CEO de MagistraPass. All rights reserved.`
