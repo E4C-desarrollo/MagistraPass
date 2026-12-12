@@ -98,3 +98,11 @@ No. MagistraPass es exclusivamente para docentes activos. Nunca cargues datos pe
 
 **¿Tengo que pagar algo extra para verificar un QR?**
 No. La verificación pública mediante QR o enlace es gratuita y abierta para cualquier institución.
+
+---
+
+## Respaldo Público en Stellar Testnet (Misión 02)
+
+Cada credencial emitida en pruebas de **Stellar Testnet** queda registrada públicamente y puede inspeccionarse en **Stellar Expert**:
+- **Enlace de transacción de prueba:** `https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5`
+- **Qué podés comprobar ahí:** la confirmación de la transacción en la red de pruebas de Stellar, los datos asociados (`manage_data` y `Memo.text`) y la trazabilidad pública sin depender de un archivo PDF guardado en tu dispositivo.

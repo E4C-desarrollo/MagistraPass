@@ -33,6 +33,11 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Production URL:** [https://magistrapass.vercel.app](https://magistrapass.vercel.app)
 - **Manual de Usuario (Español):** [MANUAL_DE_USUARIO.md](MANUAL_DE_USUARIO.md)
 
+## Stellar Testnet Proof (BAF Ship It — Mission 02)
+- **Network:** Stellar Testnet (`https://horizon-testnet.stellar.org`)
+- **Implementation:** On-chain credential issuance via `api/stellar/issue-credential.ts` (`manage_data` + `Memo.text`) and public verification against Stellar Horizon Testnet.
+- **Testnet Transaction (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5](https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5)
+
 ## Version History (Changelog)
 - **V0.01** — Initial repository setup, Dec 20 launch roadmap, `.cursorrules`, `AGENTS.md`, and MagistraPass-aligned skills (strictly educator-only scope).
 - **V0.02** — Phase 1 MVP end-to-end scaffolding (React + Vite + TypeScript + Tailwind CSS): educator marketplace & checkout flow, course player, Stellar Credential Pass with QR code, post-checkout Classroom Toolkit unlock, context-aware AI assistant, Supabase RLS schema (`supabase/schema.sql`), and initial Vercel production deploy.
@@ -44,3 +49,4 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.08** — Persistence layer (`src/services/storage.ts`) with `@supabase/supabase-js` RLS sync (`educator_profiles`, `course_enrollments`, `module_progress`, `stellar_credentials`, `toolkit_entitlements`) + automatic browser state persistence so educator progress, credentials, and toolkit unlock survive page reloads (zero private keys stored).
 - **V0.09** — Secure server-side AI Assistant endpoint (`api/assistant.ts`) supporting Gemini (`GEMINI_API_KEY`) and OpenAI (`OPENAI_API_KEY`) with OWASP A03 prompt-injection isolation, scoped educator workflow context, and graceful local fallback.
 - **V0.10** — Argentine Peso (ARS) pricing with live **USDC (Stellar)** conversion using the official **Banco de la Nación Argentina (BNA)** exchange rate via `api/rates/bna.ts` (15-minute edge cache + automatic fallback).
+- **V0.11** — Executed live **Stellar Testnet** credential transaction from MagistraPass and documented the `stellar.expert` verification link for BAF Ship It Mission 02.
