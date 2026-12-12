@@ -44,6 +44,8 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Deploy Transaction:** [https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405](https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405)
 - **Public Function #1 (`claim_educator_credential`):** Enforces `educator.require_auth()`, rejects zero hashes, blocks duplicate claims per `(educator, course_id)`, writes persistent `CredentialRecord`, increments counter, and emits `CredentialClaimed`.
   - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c](https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c)
+- **Public Function #2 (`unlock_toolkit_pass`):** Enforces `educator.require_auth()`, verifies an active credential exists (`CredentialNotFound`), prevents duplicate unlocks (`ToolkitAlreadyUnlocked`), transitions `toolkit_unlocked: false -> true`, increments unlocked counter, and emits `ToolkitUnlocked`.
+  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc](https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc)
 - **Run Unit Tests:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (4 passing tests)
 
 ## Version History (Changelog)
@@ -60,6 +62,8 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.11** — Executed live **Stellar Testnet** credential transaction from MagistraPass and documented the `stellar.expert` verification link for BAF Ship It Mission 02.
 - **V0.12** — Added official copyright, attribution (`Elsa Miranda — CEO de MagistraPass`), `LICENSE` (source-available / open for attributed forks with commercial & brand rights reserved), `NOTICE`, and copyright footer across the app and user manual.
 - **V0.13** — Added Soroban smart contract (`contracts/magistrapass_credentials`) with `claim_educator_credential` and `unlock_toolkit_pass`, 4 passing Rust unit tests, Testnet deployment (`CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`), and live Testnet invocation of `claim_educator_credential`.
+- **V0.14** — Executed live Stellar Testnet state transition for `unlock_toolkit_pass` (`toolkit_unlocked: false -> true`, emitting `ToolkitUnlocked`) and documented its dedicated `stellar.expert` transaction link.
+- **V0.15** — Synchronized `MANUAL_DE_USUARIO.md` and `README.md` with ARS + BNA official USDC pricing, in-app **Guía** help, automatic persistence, and all live Stellar Testnet & Soroban contract verification links (`claim_educator_credential` + `unlock_toolkit_pass`).
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**

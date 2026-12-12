@@ -32,9 +32,11 @@ Abrí la plataforma en: **[https://magistrapass.vercel.app](https://magistrapass
 ---
 
 ### Paso 2 — Elegí y adquirí tu curso (Catálogo y Checkout)
-1. En la pantalla principal (**Catálogo y Checkout**), vas a ver los cursos prácticos disponibles y qué incluye cada pack de estudio.
+1. En la pantalla principal (**Catálogo y Checkout**), vas a ver los cursos prácticos disponibles, qué incluye cada pack de estudio y su precio claro en **Pesos Argentinos (ARS)** junto con la equivalencia en vivo en **USDC (Stellar)** calculada con la cotización oficial del **Banco de la Nación Argentina (BNA)**.
 2. Elegí el curso que más te sirva y tocá **"Adquirir con Pollar"**.
 3. En segundos se confirma tu acceso y la plataforma te lleva directamente a tus módulos.
+
+*Tip: Tu avance, notas personales, credencial y Toolkit se guardan automáticamente para que no pierdas nada si recargás la página. Además, arriba a la derecha siempre tenés el botón **"Guía"** para abrir esta ayuda rápida desde cualquier pantalla.*
 
 ---
 
@@ -101,8 +103,18 @@ No. La verificación pública mediante QR o enlace es gratuita y abierta para cu
 
 ---
 
-## Respaldo Público en Stellar Testnet (Misión 02)
+## Respaldo Público en Stellar Testnet (Misión 02 y Contrato Soroban)
 
-Cada credencial emitida en pruebas de **Stellar Testnet** queda registrada públicamente y puede inspeccionarse en **Stellar Expert**:
-- **Enlace de transacción de prueba:** `https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5`
-- **Qué podés comprobar ahí:** la confirmación de la transacción en la red de pruebas de Stellar, los datos asociados (`manage_data` y `Memo.text`) y la trazabilidad pública sin depender de un archivo PDF guardado en tu dispositivo.
+Cada credencial emitida y cada desbloqueo de Toolkit en pruebas de **Stellar Testnet** queda registrado públicamente y puede inspeccionarse en **Stellar Expert**:
+- **Transacción de credencial en Stellar Horizon Testnet (Misión 02):** `https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5`
+- **Contrato inteligente Soroban desplegado en Testnet:** `CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`
+  - **Despliegue del contrato:** `https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405`
+  - **Emisión de credencial (`claim_educator_credential`):** `https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c`
+  - **Desbloqueo del Toolkit Docente (`unlock_toolkit_pass`):** `https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc`
+- **Qué podés comprobar ahí:** la confirmación de cada transacción en la red de pruebas de Stellar, los eventos emitidos (`CredentialClaimed` y `ToolkitUnlocked`), la protección contra duplicados y la trazabilidad pública sin depender de un archivo PDF guardado en tu dispositivo.
+
+---
+
+**Autoría y Derechos de Autor:**  
+`Copyright © 2026 Elsa Miranda — CEO de MagistraPass. Todos los derechos reservados.`  
+Código abierto para consulta, auditoría y forks con atribución obligatoria. Uso comercial y derechos de marca reservados conforme a [LICENSE](LICENSE) y [NOTICE](NOTICE).
