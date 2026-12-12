@@ -23,6 +23,20 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **Future 1 (Cultural Alliances):** Linking our verifiable educator pass with cultural institutions (such as *Casa de la Cultura* / Educator Cultural Pass) via zero-integration QR/on-chain verification.
 - **Future 2 (Tokenization & Treasury):** Integrating **Etherfuse** on Stellar alongside advanced educator training in blockchain and tokenization.
 
+## Educator Course Catalog & ARS Pricing (Live BNA USDC Conversion)
+All courses are designed exclusively for active educators (zero student profiles or minor PII) and priced in **Argentine Pesos (ARS)** with real-time **USDC (Stellar)** conversion via `api/rates/bna.ts` (Banco de la Nación Argentina Oficial Venta):
+
+1. **AI Track (Inteligencia Artificial — 3 Levels):**
+   - **IA Inicial:** `$ 5.000 ARS`
+   - **IA Intermedio:** `$ 15.000 ARS`
+   - **IA Avanzado:** `$ 25.000 ARS`
+2. **Blockchain & Tokenization Track (3 Levels):**
+   - **Blockchain y Tokenización Inicial:** `$ 5.000 ARS`
+   - **Blockchain y Tokenización Intermedio:** `$ 15.000 ARS`
+   - **Blockchain y Tokenización Avanzado:** `$ 25.000 ARS`
+3. **CABA Digital Education Law Track — Ley 7018 (Educación Digital Integral / EDI):**
+   - **Ley 7018 (EDI) — Curso Integral para Docentes:** `$ 20.000 ARS` (4 modules mapped to Ley 7018, enacted 5/11/2026: Arts. 1–4 principles & digital citizenship; Arts. 5–7 AI governance & teacher centrality; Arts. 8–13 & Transitory Clauses institutional implementation & FPD/RPD roles; Arts. 14–29 prevention, educational community & Ministry of Education as Enforcement Authority).
+
 ## Tech Stack
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS
 - **Backend & Data:** Node.js / Python, Supabase (metadata & progress only — zero private keys stored)
@@ -64,6 +78,7 @@ Built by a 2-person team combining 20+ years in software architecture/systems an
 - **V0.13** — Added Soroban smart contract (`contracts/magistrapass_credentials`) with `claim_educator_credential` and `unlock_toolkit_pass`, 4 passing Rust unit tests, Testnet deployment (`CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`), and live Testnet invocation of `claim_educator_credential`.
 - **V0.14** — Executed live Stellar Testnet state transition for `unlock_toolkit_pass` (`toolkit_unlocked: false -> true`, emitting `ToolkitUnlocked`) and documented its dedicated `stellar.expert` transaction link.
 - **V0.15** — Synchronized `MANUAL_DE_USUARIO.md` and `README.md` with ARS + BNA official USDC pricing, in-app **Guía** help, automatic persistence, and all live Stellar Testnet & Soroban contract verification links (`claim_educator_credential` + `unlock_toolkit_pass`).
+- **V0.16** — Expanded educator course catalog to 7 courses across 3 tracks with ARS pricing + live BNA USDC conversion: **IA** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), **Blockchain y Tokenización** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), and **Ley 7018 (EDI)** Integral Educator Course (`$20.000`, 4 modules mapped to Arts. 1–29), plus track filter tabs in the marketplace.
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**

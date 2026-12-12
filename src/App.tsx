@@ -47,6 +47,7 @@ import type {
   AIWorkflowContext,
   AppRoute,
   CheckoutReceipt,
+  CourseTrack,
   EducatorSession,
   LiveStellarVerification,
   StellarCredential,
@@ -107,6 +108,7 @@ export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState<string>(
     () => initialPersisted?.selectedCourseId ?? FEATURED_COURSES[0].id
   );
+  const [selectedTrack, setSelectedTrack] = useState<'all' | CourseTrack>('all');
   const [bnaRate, setBnaRate] = useState<BnaExchangeRate>(DEFAULT_BNA_RATE);
 
   useEffect(() => {
@@ -188,6 +190,14 @@ export default function App() {
       void runLiveHorizonVerification(txParam);
     }
   }, []);
+
+  const filteredCourses = useMemo(
+    () =>
+      selectedTrack === 'all'
+        ? FEATURED_COURSES
+        : FEATURED_COURSES.filter((c) => c.track === selectedTrack),
+    [selectedTrack]
+  );
 
   const activeCourse = useMemo(
     () => FEATURED_COURSES.find((c) => c.id === selectedCourseId) ?? FEATURED_COURSES[0],
@@ -504,8 +514,44 @@ export default function App() {
                   </span>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      { id: 'all', label: `Todos (${FEATURED_COURSES.length})` },
+                      {
+                        id: 'IA',
+                        label: `IA (${FEATURED_COURSES.filter((c) => c.track === 'IA').length})`,
+                      },
+                      {
+                        id: 'Blockchain y Tokenización',
+                        label: `Blockchain y Tokenización (${FEATURED_COURSES.filter((c) => c.track === 'Blockchain y Tokenización').length})`,
+                      },
+                      {
+                        id: 'Ley 7018 (EDI)',
+                        label: `Ley 7018 — EDI (${FEATURED_COURSES.filter((c) => c.track === 'Ley 7018 (EDI)').length})`,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = selectedTrack === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setSelectedTrack(tab.id)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          active
+                            ? 'bg-cobalt-600 text-white'
+                            : 'border border-slate-800 bg-surface text-slate-300 hover:bg-slate-800 hover:text-slate-100'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="grid grid-cols-1 gap-5">
-                  {FEATURED_COURSES.map((course) => {
+                  {filteredCourses.map((course) => {
                     const isOwned = receipt?.courseId === course.id;
                     const usdcEquivalent = convertArsToUsdc(course.priceArs, bnaRate.sell);
                     return (
@@ -516,6 +562,9 @@ export default function App() {
                         <div className="flex flex-wrap items-start justify-between gap-4">
                           <div className="max-w-xl">
                             <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="rounded-md bg-blue-500/15 px-2 py-0.5 font-semibold text-blue-300 ring-1 ring-blue-400/20">
+                                {course.track}
+                              </span>
                               <span className="rounded-md bg-slate-800 px-2 py-0.5 font-medium text-slate-300">
                                 Nivel {course.level}
                               </span>
@@ -1107,11 +1156,17 @@ export default function App() {
         onNavigate={setRoute}
       />
 
-      <footer className="border-t border-slate-800/80 bg-surface/50 py-4 text-center text-xs text-slate-500">
-        MagistraPass · Plataforma exclusiva para docentes activos ·{' '}
-        {isSupabaseConfigured()
-          ? 'Persistencia sincronizada con Supabase RLS (sin claves privadas)'
-          : 'Progreso guardado automáticamente en este navegador · Listo para Supabase RLS'}
+      <footer className="border-t border-slate-800/80 bg-surface/50 px-4 py-5 text-center text-xs text-slate-400">
+        <p className="font-medium text-slate-300">
+          © 2026 MagistraPass · Autoría: Elsa Miranda — CEO de MagistraPass · Todos los derechos
+          reservados
+        </p>
+        <p className="mt-1 text-[11px] text-slate-500">
+          Plataforma exclusiva para docentes activos ·{' '}
+          {isSupabaseConfigured()
+            ? 'Persistencia sincronizada con Supabase RLS (sin claves privadas)'
+            : 'Progreso guardado automáticamente en este navegador · Listo para Supabase RLS'}
+        </p>
       </footer>
     </div>
   );

@@ -21,14 +21,17 @@ export interface CourseModule {
   deliverablePrompt: string;
 }
 
+export type CourseTrack = 'IA' | 'Blockchain y Tokenización' | 'Ley 7018 (EDI)';
+
 export interface Course {
   id: string;
+  track: CourseTrack;
   title: string;
   subtitle: string;
   instructor: string;
   durationHours: number;
   priceArs: number;
-  level: 'Inicial' | 'Intermedio' | 'Avanzado';
+  level: 'Inicial' | 'Intermedio' | 'Avanzado' | 'Integral';
   studyPackItems: string[];
   credentialTitle: string;
   modules: CourseModule[];

@@ -32,7 +32,14 @@ Abrí la plataforma en: **[https://magistrapass.vercel.app](https://magistrapass
 ---
 
 ### Paso 2 — Elegí y adquirí tu curso (Catálogo y Checkout)
-1. En la pantalla principal (**Catálogo y Checkout**), vas a ver los cursos prácticos disponibles, qué incluye cada pack de estudio y su precio claro en **Pesos Argentinos (ARS)** junto con la equivalencia en vivo en **USDC (Stellar)** calculada con la cotización oficial del **Banco de la Nación Argentina (BNA)**.
+1. En la pantalla principal (**Catálogo y Checkout**), podés filtrar por ruta temática (**IA**, **Blockchain y Tokenización** o **Ley 7018 — EDI**) y ver cada curso con su precio en **Pesos Argentinos (ARS)** y la equivalencia en vivo en **USDC (Stellar)** según la cotización oficial del **Banco de la Nación Argentina (BNA)**:
+   - **Ruta Inteligencia Artificial (IA):** IA Inicial (`$ 5.000 ARS`), IA Intermedio (`$ 15.000 ARS`) e IA Avanzado (`$ 25.000 ARS`).
+   - **Ruta Blockchain y Tokenización:** Inicial (`$ 5.000 ARS`), Intermedio (`$ 15.000 ARS`) y Avanzado (`$ 25.000 ARS`).
+   - **Ruta Ley 7018 — Educación Digital Integral (EDI, CABA):** Curso Integral para Docentes (`$ 20.000 ARS`), organizado en 4 módulos alineados con la Ley 7018 (sancionada el 5/11/2026):
+     - *Módulo 1 (Arts. 1–4):* Objeto, finalidad y principios de la EDI (ciudadanía digital crítica, bienestar digital, prevención de violencia digital y protección de datos).
+     - *Módulo 2 (Arts. 5–7):* Criterios y gobernanza de IA en educación (privacidad, transparencia, pertinencia pedagógica, centralidad docente y evaluación de riesgos).
+     - *Módulo 3 (Arts. 8–13 y Cláusulas Transitorias):* Implementación institucional, formación docente, materiales didácticos y roles del Referente / Facilitador Pedagógico Digital (FPD).
+     - *Módulo 4 (Arts. 14–29):* Prevención (grooming, ciberacoso, apuestas online), comunidad educativa y lineamientos del Ministerio de Educación como Autoridad de Aplicación.
 2. Elegí el curso que más te sirva y tocá **"Adquirir con Pollar"**.
 3. En segundos se confirma tu acceso y la plataforma te lleva directamente a tus módulos.
 

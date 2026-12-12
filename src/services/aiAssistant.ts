@@ -99,6 +99,14 @@ function buildLocalContextualReply(
     };
   }
 
+  if (lower.includes('7018') || lower.includes('edi') || lower.includes('fpd') || lower.includes('ley')) {
+    return {
+      content:
+        'El curso integral de Ley 7018 (Educación Digital Integral — EDI, $20.000 ARS) cubre en 4 módulos: principios de ciudadanía y bienestar digital (Arts. 1–4), gobernanza y riesgos de IA con centralidad docente (Arts. 5–7), implementación institucional y rol FPD/RPD (Arts. 8–13), y prevención digital junto a la Autoridad de Aplicación (Arts. 14–29).',
+      suggestedAction: { label: 'Ver Catálogo de Cursos', targetRoute: 'marketplace' },
+    };
+  }
+
   if (lower.includes('consigna') || lower.includes('materia') || lower.includes('adaptar') || lower.includes('clase')) {
     return {
       content: `Para aplicar "${ctx.activeCourseTitle}" en tu próxima clase, probá esta estructura en 3 pasos: (1) definí 1 objetivo observable en una oración, (2) proponé un caso breve donde el grupo deba justificar una decisión en lugar de copiar definiciones, y (3) entregá 3 criterios de evaluación antes de empezar.`,
