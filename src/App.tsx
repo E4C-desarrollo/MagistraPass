@@ -43,6 +43,7 @@ import {
   syncEnrollmentToSupabase,
   syncModuleProgressToSupabase,
 } from './services/storage';
+import { evaluateCourseProgress, toggleCourseModuleCompletion } from './services/workflow';
 import type {
   AIWorkflowContext,
   AppRoute,
@@ -204,13 +205,17 @@ export default function App() {
     [selectedCourseId]
   );
 
-  const coursePurchased = receipt?.courseId === activeCourse.id;
-  const completedCount = activeCourse.modules.filter((m) =>
-    completedModuleIds.includes(m.id)
-  ).length;
-  const allModulesCompleted =
-    coursePurchased && completedCount === activeCourse.modules.length;
-  const toolkitUnlocked = Boolean(credential && credential.courseId === activeCourse.id);
+  const {
+    coursePurchased,
+    completedCount,
+    allModulesCompleted,
+    toolkitUnlocked,
+  } = evaluateCourseProgress({
+    course: activeCourse,
+    receipt,
+    completedModuleIds,
+    credential,
+  });
 
   const aiContext: AIWorkflowContext = {
     route,
@@ -273,9 +278,7 @@ export default function App() {
 
   function toggleModuleCompletion(moduleId: string) {
     const nextCompleted = !completedModuleIds.includes(moduleId);
-    setCompletedModuleIds((prev) =>
-      prev.includes(moduleId) ? prev.filter((id) => id !== moduleId) : [...prev, moduleId]
-    );
+    setCompletedModuleIds((prev) => toggleCourseModuleCompletion(prev, moduleId));
     void syncModuleProgressToSupabase({
       courseId: activeCourse.id,
       moduleId,

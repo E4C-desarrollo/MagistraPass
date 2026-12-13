@@ -18,4 +18,5 @@ This file mirrors the root `AGENTS.md`, `.cursorrules`, and `README.md` for Magi
 - **No Private Keys in Supabase or Frontend:** Delegate auth, payments, and wallet custody to **Pollar**. Never store secret seeds, raw mnemonics, or private keys.
 - **Supabase Usage:** Store only educator metadata, course progress, toolkit entitlements, and public Stellar addresses / transaction hashes, protected by Row-Level Security (RLS).
 - **Frontend:** Production-ready TypeScript (React + Vite + Tailwind CSS) with clean modular components.
+- **Authorship:** All documentation, deliverables, and communications are authored by **Elsa Miranda — CEO de MagistraPass** (no AI attribution).
 - **Git Identity:** `Eduandchain <eduandchain@gmail.com>`.
