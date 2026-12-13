@@ -79,6 +79,7 @@ All courses are designed exclusively for active educators (zero student profiles
 - **V0.14** — Executed live Stellar Testnet state transition for `unlock_toolkit_pass` (`toolkit_unlocked: false -> true`, emitting `ToolkitUnlocked`) and documented its dedicated `stellar.expert` transaction link.
 - **V0.15** — Synchronized `MANUAL_DE_USUARIO.md` and `README.md` with ARS + BNA official USDC pricing, in-app **Guía** help, automatic persistence, and all live Stellar Testnet & Soroban contract verification links (`claim_educator_credential` + `unlock_toolkit_pass`).
 - **V0.16** — Expanded educator course catalog to 7 courses across 3 tracks with ARS pricing + live BNA USDC conversion: **IA** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), **Blockchain y Tokenización** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), and **Ley 7018 (EDI)** Integral Educator Course (`$20.000`, 4 modules mapped to Arts. 1–29), plus track filter tabs in the marketplace.
+- **V0.17** — Added deterministic automated test suite with Vitest (`src/__tests__/`, 9 passing tests covering catalog/pricing rules, security & educator-only invariants, and verifiable credential/progress transitions), pure workflow helpers (`src/services/workflow.ts`), `"test": "vitest run"` script, and GitHub Actions CI workflow (`.github/workflows/ci.yml`) for Mission 03.
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**
