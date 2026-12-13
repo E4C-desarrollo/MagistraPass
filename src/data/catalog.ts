@@ -1,4 +1,8 @@
-import type { Course, ToolkitResource } from '../types/magistrapass';
+import type {
+  Course,
+  CulturalAlliancePartner,
+  ToolkitResource,
+} from '../types/magistrapass';
 
 export const FEATURED_COURSES: Course[] = [
   // =========================================================================
@@ -456,5 +460,35 @@ PROMPT 2 — Adaptación de material por nivel de profundidad
 
 PROMPT 3 — Banco de devoluciones formativas rápidas
 "A partir de esta rúbrica [pegar criterios], redactá 3 comentarios constructivos breves (máximo 40 palabras cada uno) para el nivel 'En proceso', indicando siempre: qué está bien logrado, qué ajustar y cuál es el próximo paso concreto."`,
+  },
+];
+
+export const CULTURAL_ALLIANCE_PARTNERS: CulturalAlliancePartner[] = [
+  {
+    id: 'ally-casa-cultura',
+    name: 'Casa de la Cultura',
+    category: 'Centro Cultural',
+    city: 'Alianza Piloto · Red Cultural Docente',
+    benefit:
+      'Acceso preferencial para docentes activos a muestras, conversatorios pedagógicos y ciclos culturales con validación QR instantánea.',
+    verificationMode: 'QR sin integración (Stellar Horizon)',
+  },
+  {
+    id: 'ally-museos-educativos',
+    name: 'Red de Museos y Espacios de Ciencia y Arte',
+    category: 'Museo',
+    city: 'CABA & Red Federal',
+    benefit:
+      'Ingreso bonificado para docentes acreditados y acceso anticipado a visitas preparatorias de recorridos didácticos.',
+    verificationMode: 'QR sin integración (Stellar Horizon)',
+  },
+  {
+    id: 'ally-bibliotecas-auditorios',
+    name: 'Bibliotecas Pedagógicas y Auditorios Culturales',
+    category: 'Biblioteca y Auditorio',
+    city: 'Red Institucional',
+    benefit:
+      'Reserva prioritaria en talleres presenciales, ciclos de lectura y jornadas de innovación educativa.',
+    verificationMode: 'QR sin integración (Stellar Horizon)',
   },
 ];

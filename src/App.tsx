@@ -7,6 +7,7 @@ import {
   Copy,
   ExternalLink,
   HelpCircle,
+  Landmark,
   Lock,
   LogOut,
   QrCode,
@@ -19,10 +20,15 @@ import {
 } from 'lucide-react';
 import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CredentialPassCard } from './components/CredentialPassCard';
+import { CulturalPassCard } from './components/CulturalPassCard';
 import { PollarAuthModal } from './components/PollarAuthModal';
 import { useMagistraPollar } from './components/PollarRootProvider';
 import { UserGuideModal } from './components/UserGuideModal';
-import { CLASSROOM_TOOLKIT_RESOURCES, FEATURED_COURSES } from './data/catalog';
+import {
+  CLASSROOM_TOOLKIT_RESOURCES,
+  CULTURAL_ALLIANCE_PARTNERS,
+  FEATURED_COURSES,
+} from './data/catalog';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import {
   convertArsToUsdc,
@@ -43,7 +49,11 @@ import {
   syncEnrollmentToSupabase,
   syncModuleProgressToSupabase,
 } from './services/storage';
-import { evaluateCourseProgress, toggleCourseModuleCompletion } from './services/workflow';
+import {
+  buildCulturalPass,
+  evaluateCourseProgress,
+  toggleCourseModuleCompletion,
+} from './services/workflow';
 import type {
   AIWorkflowContext,
   AppRoute,
@@ -164,6 +174,12 @@ export default function App() {
     }
     return '';
   });
+  const [isCulturalVerifyContext, setIsCulturalVerifyContext] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('pass') === 'cultural';
+    }
+    return false;
+  });
   const [verifyingLive, setVerifyingLive] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [liveVerification, setLiveVerification] = useState<LiveStellarVerification | null>(null);
@@ -216,6 +232,12 @@ export default function App() {
     completedModuleIds,
     credential,
   });
+
+  const culturalPass = useMemo(() => {
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://magistrapass.vercel.app';
+    return buildCulturalPass(credential, origin);
+  }, [credential]);
 
   const aiContext: AIWorkflowContext = {
     route,
@@ -353,6 +375,11 @@ export default function App() {
       id: 'toolkit',
       label: 'Toolkit Docente',
       badge: toolkitUnlocked ? 'Activo' : undefined,
+    },
+    {
+      id: 'cultural-pass',
+      label: 'Pase Cultural',
+      badge: culturalPass ? 'Activo' : undefined,
     },
     { id: 'verify', label: 'Verificar QR' },
   ];
@@ -1020,9 +1047,132 @@ export default function App() {
             </section>
           )}
 
-          {/* ROUTE 5: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
+          {/* ROUTE 5: EDUCATOR CULTURAL PASS (FUTURE 1 — ZERO-INTEGRATION QR FOR CULTURAL ALLIANCES) */}
+          {route === 'cultural-pass' && (
+            <section className="space-y-6 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <Landmark className="h-5 w-5 text-amber-300" />
+                    <h1 className="text-2xl font-bold text-slate-50">
+                      Pase Cultural Docente
+                    </h1>
+                  </div>
+                  <p className="mt-1.5 text-sm text-slate-300">
+                    Tu misma credencial verificable en Stellar habilita un pase QR sin integraciones
+                    para validar tu condición de docente activo en alianzas culturales como{' '}
+                    <strong className="font-semibold text-slate-100">Casa de la Cultura</strong>.
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    culturalPass
+                      ? 'bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/30'
+                      : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {culturalPass ? (
+                    <>
+                      <Unlock className="h-3.5 w-3.5" /> Pase activo
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3.5 w-3.5" /> Requiere credencial Stellar
+                    </>
+                  )}
+                </span>
+              </div>
+
+              {culturalPass ? (
+                <CulturalPassCard
+                  pass={culturalPass}
+                  onOpenPublicVerify={() => {
+                    setIsCulturalVerifyContext(true);
+                    setVerifyTxInput(culturalPass.transactionHash);
+                    setRoute('verify');
+                    void runLiveHorizonVerification(culturalPass.transactionHash);
+                  }}
+                />
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-700 bg-canvas/70 p-6 text-center">
+                  <Landmark className="mx-auto h-7 w-7 text-amber-300/80" />
+                  <p className="mt-2 text-sm font-semibold text-slate-200">
+                    Activá tu Pase Cultural emitiendo tu credencial verificable en Stellar
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    No necesitás otra billetera ni trámites en papel: al acreditar cualquier curso de
+                    MagistraPass se genera automáticamente tu tarjeta QR verificable en vivo.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRoute(
+                        allModulesCompleted
+                          ? 'credential'
+                          : coursePurchased
+                            ? 'course'
+                            : 'marketplace'
+                      )
+                    }
+                    className="mt-4 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-500"
+                  >
+                    {allModulesCompleted
+                      ? 'Reclamar credencial en Stellar'
+                      : coursePurchased
+                        ? 'Continuar mi curso'
+                        : 'Explorar cursos docentes'}
+                  </button>
+                </div>
+              )}
+
+              <div className="space-y-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
+                  Alianzas culturales compatibles (verificación QR sin integración)
+                </h2>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {CULTURAL_ALLIANCE_PARTNERS.map((partner) => (
+                    <article
+                      key={partner.id}
+                      className="flex flex-col justify-between rounded-xl border border-slate-800 bg-canvas/70 p-4"
+                    >
+                      <div>
+                        <span className="inline-block rounded-full bg-amber-400/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200 ring-1 ring-amber-300/20">
+                          {partner.category}
+                        </span>
+                        <h3 className="mt-2.5 text-sm font-bold text-slate-100">{partner.name}</h3>
+                        <p className="mt-0.5 text-[11px] text-slate-400">{partner.city}</p>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                          {partner.benefit}
+                        </p>
+                      </div>
+                      <p className="mt-3 border-t border-slate-800/80 pt-2.5 text-[11px] font-medium text-verify-400">
+                        {partner.verificationMode}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* ROUTE 6: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
           {route === 'verify' && (
             <section className="space-y-5 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+              {isCulturalVerifyContext && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Landmark className="h-4 w-4 shrink-0" />
+                    Modo de validación en puerta: Pase Cultural Docente (Casa de la Cultura y red aliada)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCulturalVerifyContext(false)}
+                    className="text-amber-300/80 underline hover:text-amber-100"
+                  >
+                    Ocultar aviso
+                  </button>
+                </div>
+              )}
               <div>
                 <div className="flex items-center gap-2.5">
                   <QrCode className="h-5 w-5 text-verify-400" />

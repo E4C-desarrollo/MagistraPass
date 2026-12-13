@@ -82,6 +82,21 @@ function buildLocalContextualReply(
     };
   }
 
+  if (lower.includes('cultural') || lower.includes('casa de la cultura') || lower.includes('pase')) {
+    if (ctx.credentialIssued) {
+      return {
+        content:
+          'Tu Pase Cultural Docente ya está activo. Podés mostrar su QR desde la pestaña "Pase Cultural" en Casa de la Cultura y espacios culturales aliados para validación instantánea en Stellar Horizon sin integraciones ni trámites en papel.',
+        suggestedAction: { label: 'Abrir Pase Cultural', targetRoute: 'cultural-pass' },
+      };
+    }
+    return {
+      content:
+        'El Pase Cultural Docente se activa automáticamente con tu misma billetera Pollar ni bien emitís tu credencial verificable en Stellar. Permite validar tu condición de docente activo por QR en alianzas culturales como Casa de la Cultura.',
+      suggestedAction: { label: 'Ver Pase Cultural', targetRoute: 'cultural-pass' },
+    };
+  }
+
   if (lower.includes('rúbrica') || lower.includes('rubrica') || lower.includes('toolkit') || lower.includes('plantilla')) {
     if (ctx.toolkitUnlocked) {
       return {

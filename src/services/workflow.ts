@@ -1,4 +1,9 @@
-import type { CheckoutReceipt, Course, StellarCredential } from '../types/magistrapass';
+import type {
+  CheckoutReceipt,
+  Course,
+  CulturalPassSummary,
+  StellarCredential,
+} from '../types/magistrapass';
 
 const STELLAR_PUBLIC_KEY_RE = /^G[A-Z2-7]{55}$/;
 const STELLAR_SECRET_SEED_RE = /^S[A-Z2-7]{55}$/;
@@ -109,4 +114,37 @@ export function hasForbiddenStateContent(payload: unknown): boolean {
     }
   }
   return false;
+}
+
+/**
+ * Derives the Educator Cultural Pass (zero-integration QR verification for cultural alliances
+ * such as Casa de la Cultura) strictly from a verified on-chain Stellar credential.
+ */
+export function buildCulturalPass(
+  credential: StellarCredential | null,
+  origin = 'https://magistrapass.vercel.app'
+): CulturalPassSummary | null {
+  if (
+    !credential ||
+    credential.status !== 'verified-on-chain' ||
+    !isValidStellarPublicKey(credential.stellarPublicKey)
+  ) {
+    return null;
+  }
+
+  const normalizedOrigin = origin.replace(/\/+$/, '');
+  const verificationUrl = `${normalizedOrigin}/?tx=${credential.transactionHash}&pass=cultural`;
+
+  return {
+    passCode: `CULT-${credential.verificationCode}`,
+    eligible: true,
+    educatorName: credential.educatorName,
+    educatorSpecialty: credential.educatorSpecialty,
+    stellarPublicKey: credential.stellarPublicKey,
+    credentialTitle: credential.credentialTitle,
+    transactionHash: credential.transactionHash,
+    verificationUrl,
+    network: credential.network,
+    issuedAt: credential.issuedAt,
+  };
 }

@@ -13,6 +13,7 @@ const ROUTE_LABELS: Record<AppRoute, string> = {
   course: 'Mi Curso',
   credential: 'Credencial Stellar',
   toolkit: 'Toolkit Docente',
+  'cultural-pass': 'Pase Cultural',
   verify: 'Verificación Pública',
 };
 

@@ -1,4 +1,4 @@
-export type AppRoute = 'marketplace' | 'course' | 'credential' | 'toolkit' | 'verify';
+export type AppRoute = 'marketplace' | 'course' | 'credential' | 'toolkit' | 'cultural-pass' | 'verify';
 
 export interface EducatorSession {
   educatorId: string;
@@ -91,6 +91,28 @@ export interface ToolkitResource {
   description: string;
   estimatedTimeSaved: string;
   content: string;
+}
+
+export interface CulturalAlliancePartner {
+  id: string;
+  name: string;
+  category: 'Centro Cultural' | 'Museo' | 'Biblioteca y Auditorio';
+  city: string;
+  benefit: string;
+  verificationMode: 'QR sin integración (Stellar Horizon)';
+}
+
+export interface CulturalPassSummary {
+  passCode: string;
+  eligible: boolean;
+  educatorName: string;
+  educatorSpecialty: string;
+  stellarPublicKey: string;
+  credentialTitle: string;
+  transactionHash: string;
+  verificationUrl: string;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  issuedAt: string;
 }
 
 export interface AIWorkflowContext {
