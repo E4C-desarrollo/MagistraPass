@@ -32,6 +32,7 @@ pub enum DataKey {
     TotalIssued,
     TotalToolkitsUnlocked,
     TotalRevoked,
+    TotalRenewed,
 }
 
 #[contracttype]
@@ -44,6 +45,8 @@ pub struct CredentialRecord {
     pub toolkit_unlocked: bool,
     pub revoked: bool,
     pub revoked_ledger: Option<u32>,
+    pub renewals: u32,
+    pub renewed_ledger: Option<u32>,
 }
 
 #[contractevent]
@@ -75,6 +78,17 @@ pub struct CredentialRevoked {
     #[topic]
     pub course_id: Symbol,
     pub revoked_ledger: u32,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CredentialRenewed {
+    #[topic]
+    pub educator: Address,
+    #[topic]
+    pub course_id: Symbol,
+    pub renewals: u32,
+    pub renewed_ledger: u32,
 }
 
 #[contract]
@@ -116,6 +130,8 @@ impl MagistraPassCredentialsContract {
             toolkit_unlocked: false,
             revoked: false,
             revoked_ledger: None,
+            renewals: 0,
+            renewed_ledger: None,
         };
 
         env.storage().persistent().set(&key, &record);
@@ -244,6 +260,58 @@ impl MagistraPassCredentialsContract {
         Ok(record)
     }
 
+    /// Renews an active verifiable educator credential pass on Stellar Soroban.
+    ///
+    /// Enforces:
+    /// 1. `educator.require_auth()` so only the educator's wallet can authorize renewal.
+    /// 2. Credential must exist (`CredentialNotFound`).
+    /// 3. Credential must currently be active (`CredentialAlreadyRevoked` rejects revoked credentials).
+    /// 4. Increments `renewals`, records `renewed_ledger`, persists state, increments `TotalRenewed`,
+    ///    and publishes `CredentialRenewed`.
+    pub fn renew_credential_pass(
+        env: Env,
+        educator: Address,
+        course_id: Symbol,
+    ) -> Result<CredentialRecord, MagistraPassError> {
+        educator.require_auth();
+
+        let key = DataKey::Credential(educator.clone(), course_id.clone());
+        let mut record: CredentialRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(MagistraPassError::CredentialNotFound)?;
+
+        if record.revoked {
+            return Err(MagistraPassError::CredentialAlreadyRevoked);
+        }
+
+        let renewed_ledger = env.ledger().sequence();
+        record.renewals += 1;
+        record.renewed_ledger = Some(renewed_ledger);
+
+        env.storage().persistent().set(&key, &record);
+
+        let renewed_total: u32 = env
+            .storage()
+            .instance()
+            .get(&DataKey::TotalRenewed)
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalRenewed, &(renewed_total + 1));
+
+        CredentialRenewed {
+            educator,
+            course_id,
+            renewals: record.renewals,
+            renewed_ledger,
+        }
+        .publish(&env);
+
+        Ok(record)
+    }
+
     /// Public zero-integration verification lookup for institutions and cultural passes.
     pub fn verify_credential(
         env: Env,
@@ -267,6 +335,14 @@ impl MagistraPassCredentialsContract {
         env.storage()
             .instance()
             .get(&DataKey::TotalRevoked)
+            .unwrap_or(0)
+    }
+
+    /// Returns total verifiable credential renewals executed by this contract.
+    pub fn total_renewed(env: Env) -> u32 {
+        env.storage()
+            .instance()
+            .get(&DataKey::TotalRenewed)
             .unwrap_or(0)
     }
 }

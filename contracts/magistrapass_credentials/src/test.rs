@@ -28,8 +28,11 @@ fn test_claim_educator_credential_success() {
     assert!(!record.toolkit_unlocked);
     assert!(!record.revoked);
     assert_eq!(record.revoked_ledger, None);
+    assert_eq!(record.renewals, 0);
+    assert_eq!(record.renewed_ledger, None);
     assert_eq!(client.total_issued(), 1);
     assert_eq!(client.total_revoked(), 0);
+    assert_eq!(client.total_renewed(), 0);
     assert_eq!(client.verify_credential(&educator, &course_id), Some(record));
 }
 
@@ -194,4 +197,92 @@ fn test_revoke_credential_requires_educator_auth() {
 
     // Calling without educator authorization must trap at require_auth()
     client.revoke_credential(&educator, &course_id);
+}
+
+#[test]
+fn test_renew_credential_pass_success() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(MagistraPassCredentialsContract, ());
+    let client = MagistraPassCredentialsContractClient::new(&env, &contract_id);
+
+    let educator = Address::generate(&env);
+    let course_id = symbol_short!("AI_PED_01");
+    let credential_hash = BytesN::from_array(&env, &[0x55; 32]);
+
+    client.claim_educator_credential(&educator, &course_id, &credential_hash);
+
+    let renewed_first = client.renew_credential_pass(&educator, &course_id);
+    assert_eq!(env.events().all().events().len(), 1);
+
+    let auths = env.auths();
+    assert_eq!(auths.len(), 1);
+    assert_eq!(auths[0].0, educator);
+
+    assert_eq!(renewed_first.renewals, 1);
+    assert_eq!(renewed_first.renewed_ledger, Some(env.ledger().sequence()));
+    assert!(!renewed_first.revoked);
+    assert_eq!(client.total_renewed(), 1);
+    assert_eq!(
+        client.verify_credential(&educator, &course_id),
+        Some(renewed_first)
+    );
+
+    // Second renewal increments renewals counter cleanly
+    let renewed_second = client.renew_credential_pass(&educator, &course_id);
+    assert_eq!(env.events().all().events().len(), 1);
+    assert_eq!(renewed_second.renewals, 2);
+    assert_eq!(client.total_renewed(), 2);
+}
+
+#[test]
+fn test_renew_credential_pass_rejects_nonexistent() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(MagistraPassCredentialsContract, ());
+    let client = MagistraPassCredentialsContractClient::new(&env, &contract_id);
+
+    let educator = Address::generate(&env);
+    let course_id = symbol_short!("AI_PED_01");
+
+    let result = client.try_renew_credential_pass(&educator, &course_id);
+    assert_eq!(result, Err(Ok(MagistraPassError::CredentialNotFound)));
+    assert_eq!(client.total_renewed(), 0);
+}
+
+#[test]
+fn test_renew_credential_pass_rejects_revoked() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(MagistraPassCredentialsContract, ());
+    let client = MagistraPassCredentialsContractClient::new(&env, &contract_id);
+
+    let educator = Address::generate(&env);
+    let course_id = symbol_short!("AI_PED_01");
+    let credential_hash = BytesN::from_array(&env, &[0x77; 32]);
+
+    client.claim_educator_credential(&educator, &course_id, &credential_hash);
+    client.revoke_credential(&educator, &course_id);
+
+    let result = client.try_renew_credential_pass(&educator, &course_id);
+    assert_eq!(result, Err(Ok(MagistraPassError::CredentialAlreadyRevoked)));
+    assert_eq!(client.total_renewed(), 0);
+}
+
+#[test]
+#[should_panic]
+fn test_renew_credential_pass_requires_educator_auth() {
+    let env = Env::default();
+
+    let contract_id = env.register(MagistraPassCredentialsContract, ());
+    let client = MagistraPassCredentialsContractClient::new(&env, &contract_id);
+
+    let educator = Address::generate(&env);
+    let course_id = symbol_short!("AI_PED_01");
+
+    // Calling without educator authorization must trap at require_auth()
+    client.renew_credential_pass(&educator, &course_id);
 }
