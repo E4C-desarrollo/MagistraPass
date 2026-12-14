@@ -21,6 +21,7 @@ import {
 import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { CulturalPassCard } from './components/CulturalPassCard';
+import { FreighterWalletButton } from './components/FreighterWalletButton';
 import { PollarAuthModal } from './components/PollarAuthModal';
 import { useMagistraPollar } from './components/PollarRootProvider';
 import { UserGuideModal } from './components/UserGuideModal';
@@ -438,6 +439,8 @@ export default function App() {
               <HelpCircle className="h-4 w-4 text-blue-400" />
               Guía
             </button>
+
+            <FreighterWalletButton />
 
             {session ? (
               <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-3 py-1.5">
