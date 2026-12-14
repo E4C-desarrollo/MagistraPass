@@ -54,13 +54,15 @@ All courses are designed exclusively for active educators (zero student profiles
 
 ## Soroban Smart Contract (Stellar Testnet)
 - **Contract Path:** `contracts/magistrapass_credentials/` (`src/lib.rs` + unit tests in `src/test.rs`)
-- **Testnet Contract ID:** `CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`
-- **Deploy Transaction:** [https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405](https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405)
+- **Testnet Contract ID:** `CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2`
+- **Deploy Transaction:** [https://stellar.expert/explorer/testnet/tx/182db0c8c88024adc88b757ddac4140fc718241cc4a17f841082b09b2f08d9aa](https://stellar.expert/explorer/testnet/tx/182db0c8c88024adc88b757ddac4140fc718241cc4a17f841082b09b2f08d9aa)
 - **Public Function #1 (`claim_educator_credential`):** Enforces `educator.require_auth()`, rejects zero hashes, blocks duplicate claims per `(educator, course_id)`, writes persistent `CredentialRecord`, increments counter, and emits `CredentialClaimed`.
-  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c](https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c)
-- **Public Function #2 (`unlock_toolkit_pass`):** Enforces `educator.require_auth()`, verifies an active credential exists (`CredentialNotFound`), prevents duplicate unlocks (`ToolkitAlreadyUnlocked`), transitions `toolkit_unlocked: false -> true`, increments unlocked counter, and emits `ToolkitUnlocked`.
-  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc](https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc)
-- **Run Unit Tests:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (4 passing tests)
+  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/a68451c76706b12e9c9c854fe88d76563a9899c99385c8a016373e4d34a05035](https://stellar.expert/explorer/testnet/tx/a68451c76706b12e9c9c854fe88d76563a9899c99385c8a016373e4d34a05035)
+- **Public Function #2 (`unlock_toolkit_pass`):** Enforces `educator.require_auth()`, verifies an active credential exists (`CredentialNotFound`) and is not revoked (`CredentialAlreadyRevoked`), prevents duplicate unlocks (`ToolkitAlreadyUnlocked`), transitions `toolkit_unlocked: false -> true`, increments unlocked counter, and emits `ToolkitUnlocked`.
+  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa](https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa)
+- **Public Function #3 (`revoke_credential`):** Enforces `educator.require_auth()`, guards that the credential exists (`CredentialNotFound`) and is currently active (`CredentialAlreadyRevoked`), transitions `revoked: false -> true` (recording `revoked_ledger` and disabling `toolkit_unlocked`), increments `TotalRevoked`, and emits `CredentialRevoked`.
+  - **Testnet Invocation (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/98a6b2df4babd562866b95bc527c4c0d4af9129dfb94f1b093cb20434dfc4b1b](https://stellar.expert/explorer/testnet/tx/98a6b2df4babd562866b95bc527c4c0d4af9129dfb94f1b093cb20434dfc4b1b)
+- **Run Unit Tests:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (8 passing tests)
 
 ## Version History (Changelog)
 - **V0.01** — Initial repository setup, Dec 20 launch roadmap, `.cursorrules`, `AGENTS.md`, and MagistraPass-aligned skills (strictly educator-only scope).
@@ -81,6 +83,7 @@ All courses are designed exclusively for active educators (zero student profiles
 - **V0.16** — Expanded educator course catalog to 7 courses across 3 tracks with ARS pricing + live BNA USDC conversion: **IA** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), **Blockchain y Tokenización** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), and **Ley 7018 (EDI)** Integral Educator Course (`$20.000`, 4 modules mapped to Arts. 1–29), plus track filter tabs in the marketplace.
 - **V0.17** — Added deterministic automated test suite with Vitest (`src/__tests__/`, 9 passing tests covering catalog/pricing rules, security & educator-only invariants, and verifiable credential/progress transitions), pure workflow helpers (`src/services/workflow.ts`), `"test": "vitest run"` script, and GitHub Actions CI workflow (`.github/workflows/ci.yml`) for Mission 03.
 - **V0.18** — Enabled **Pase Cultural Docente** (`cultural-pass` route & `CulturalPassCard.tsx`) with zero-integration QR verification (`/?tx=<hash>&pass=cultural`) for cultural alliances including *Casa de la Cultura*, AI assistant guidance, and deterministic unit tests (`src/__tests__/cultural-pass.test.ts`).
+- **V0.19** — Added `revoke_credential` to the Soroban smart contract (`contracts/magistrapass_credentials`) with educator auth enforcement, non-existent/duplicate revocation guards, `CredentialRevoked` event emission, and 8 passing Rust unit tests; deployed to Stellar Testnet (`CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2`), executed live Testnet invocations (`claim_educator_credential` -> `unlock_toolkit_pass` -> `revoke_credential`), and added Soroban RPC prepare/submit helpers (`api/stellar/revoke-credential.ts`, `src/services/stellar.ts`) + Vitest coverage (`src/__tests__/soroban-revocation.test.ts`) keeping zero private keys in client/Supabase.
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**

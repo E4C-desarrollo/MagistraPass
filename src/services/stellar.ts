@@ -2,11 +2,27 @@ import type {
   Course,
   EducatorSession,
   LiveStellarVerification,
+  SorobanPreparedRevocation,
+  SorobanRevocationResult,
   StellarCredential,
 } from '../types/magistrapass';
 
 const STELLAR_NETWORK =
   import.meta.env.VITE_STELLAR_NETWORK === 'mainnet' ? 'Stellar Mainnet' : 'Stellar Testnet';
+
+export const SOROBAN_CREDENTIALS_CONTRACT_ID =
+  import.meta.env.VITE_SOROBAN_CREDENTIALS_CONTRACT_ID?.trim() ||
+  'CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2';
+
+export const SOROBAN_RPC_URL =
+  import.meta.env.VITE_STELLAR_RPC_URL?.trim() ||
+  (STELLAR_NETWORK === 'Stellar Mainnet'
+    ? 'https://soroban-mainnet.stellar.org'
+    : 'https://soroban-testnet.stellar.org');
+
+const STELLAR_PUBLIC_KEY_RE = /^G[A-Z2-7]{55}$/;
+const SOROBAN_CONTRACT_ID_RE = /^C[A-Z2-7]{55}$/;
+const SOROBAN_SYMBOL_RE = /^[A-Za-z0-9_]{1,32}$/;
 
 const HORIZON_BASE =
   import.meta.env.VITE_STELLAR_HORIZON_URL?.trim() ||
@@ -183,4 +199,126 @@ export async function verifyStellarTransaction(rawTxHash: string): Promise<LiveS
     network: STELLAR_NETWORK,
     explorerUrl: `${EXPLORER_BASE}/${tx.hash}`,
   };
+}
+
+/**
+ * Normalizes a MagistraPass course identifier (e.g. `ai-inicial-01`) into a valid Soroban `Symbol`
+ * (`AI_INICIAL_01`, max 32 alphanumeric/underscore characters).
+ */
+export function normalizeSorobanCourseSymbol(rawCourseId: string): string {
+  return rawCourseId
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 32);
+}
+
+/**
+ * Prepares an unsigned Soroban transaction XDR for `revoke_credential(educator, course_id)`
+ * on Stellar Testnet via `/api/stellar/revoke-credential`.
+ * Zero private keys are handled in the client or persisted in Supabase.
+ */
+export async function prepareRevokeSorobanCredential(params: {
+  educatorPublicKey: string;
+  courseId: string;
+  contractId?: string;
+}): Promise<SorobanPreparedRevocation> {
+  const educatorPublicKey = params.educatorPublicKey.trim();
+  const contractId = (params.contractId ?? SOROBAN_CREDENTIALS_CONTRACT_ID).trim();
+  const courseSymbol = normalizeSorobanCourseSymbol(params.courseId);
+
+  if (!STELLAR_PUBLIC_KEY_RE.test(educatorPublicKey)) {
+    throw new Error('Dirección pública Stellar docente inválida (debe iniciar con G y tener 56 caracteres).');
+  }
+  if (!SOROBAN_CONTRACT_ID_RE.test(contractId)) {
+    throw new Error('Contract ID de Soroban inválido (debe iniciar con C y tener 56 caracteres).');
+  }
+  if (!SOROBAN_SYMBOL_RE.test(courseSymbol)) {
+    throw new Error('Identificador de curso inválido para Soroban Symbol.');
+  }
+
+  const response = await fetch('/api/stellar/revoke-credential', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'prepare',
+      educatorPublicKey,
+      courseId: courseSymbol,
+      contractId,
+    }),
+  });
+
+  if (!response.ok) {
+    let errorDetail = `HTTP ${response.status}`;
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) errorDetail = errBody.error;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(`No se pudo preparar la revocación en Soroban (${errorDetail}).`);
+  }
+
+  return (await response.json()) as SorobanPreparedRevocation;
+}
+
+/**
+ * Submits a wallet-signed Soroban `revoke_credential` XDR to Stellar Testnet RPC.
+ */
+export async function submitSignedSorobanRevocation(
+  signedXdr: string
+): Promise<SorobanRevocationResult> {
+  const trimmedXdr = signedXdr.trim();
+  if (!trimmedXdr) {
+    throw new Error('Se requiere una transacción XDR firmada por la billetera docente.');
+  }
+
+  const response = await fetch('/api/stellar/revoke-credential', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'submit',
+      signedXdr: trimmedXdr,
+    }),
+  });
+
+  if (!response.ok) {
+    let errorDetail = `HTTP ${response.status}`;
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) errorDetail = errBody.error;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(`No se pudo enviar la revocación en Soroban (${errorDetail}).`);
+  }
+
+  return (await response.json()) as SorobanRevocationResult;
+}
+
+/**
+ * End-to-end Soroban helper to invoke `revoke_credential` on Stellar Testnet:
+ * 1. Simulates and prepares the unsigned transaction via Soroban RPC.
+ * 2. Delegates signing to the educator's wallet (`signTransaction`, e.g. Pollar).
+ * 3. Submits the signed XDR and returns the Stellar Testnet transaction proof.
+ */
+export async function revokeSorobanCredential(params: {
+  educatorPublicKey: string;
+  courseId: string;
+  contractId?: string;
+  signTransaction: (unsignedXdr: string, networkPassphrase: string) => Promise<string>;
+}): Promise<SorobanRevocationResult> {
+  const prepared = await prepareRevokeSorobanCredential({
+    educatorPublicKey: params.educatorPublicKey,
+    courseId: params.courseId,
+    contractId: params.contractId,
+  });
+
+  const signedXdr = await params.signTransaction(
+    prepared.unsignedXdr,
+    prepared.networkPassphrase
+  );
+
+  return submitSignedSorobanRevocation(signedXdr);
 }

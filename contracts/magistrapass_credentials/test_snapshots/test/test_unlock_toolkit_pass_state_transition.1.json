@@ -123,6 +123,20 @@
                   },
                   {
                     "key": {
+                      "symbol": "revoked"
+                    },
+                    "val": {
+                      "bool": false
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "revoked_ledger"
+                    },
+                    "val": "void"
+                  },
+                  {
+                    "key": {
                       "symbol": "toolkit_unlocked"
                     },
                     "val": {

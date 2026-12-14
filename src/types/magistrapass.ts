@@ -67,8 +67,25 @@ export interface StellarCredential {
   issuedAt: string;
   explorerUrl: string;
   verificationUrl: string;
-  status: 'verified-on-chain';
+  status: 'verified-on-chain' | 'revoked-on-chain';
   onChainMode: 'live-testnet' | 'local-preview';
+}
+
+export interface SorobanPreparedRevocation {
+  contractId: string;
+  courseSymbol: string;
+  educatorPublicKey: string;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  networkPassphrase: string;
+  unsignedXdr: string;
+}
+
+export interface SorobanRevocationResult {
+  transactionHash: string;
+  status: 'SUCCESS' | 'PENDING';
+  ledger?: number;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  explorerUrl: string;
 }
 
 export interface LiveStellarVerification {

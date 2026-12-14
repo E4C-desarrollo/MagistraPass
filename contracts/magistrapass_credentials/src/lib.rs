@@ -17,10 +17,12 @@ pub enum MagistraPassError {
     AlreadyClaimed = 1,
     /// The credential SHA-256 digest cannot be all zeros.
     InvalidCredentialHash = 2,
-    /// An active credential is required before unlocking the classroom toolkit.
+    /// An active credential is required before unlocking the classroom toolkit or revoking.
     CredentialNotFound = 3,
     /// The classroom toolkit pass was already unlocked for this credential.
     ToolkitAlreadyUnlocked = 4,
+    /// The credential has already been revoked and is no longer active.
+    CredentialAlreadyRevoked = 5,
 }
 
 #[contracttype]
@@ -29,6 +31,7 @@ pub enum DataKey {
     Credential(Address, Symbol),
     TotalIssued,
     TotalToolkitsUnlocked,
+    TotalRevoked,
 }
 
 #[contracttype]
@@ -39,6 +42,8 @@ pub struct CredentialRecord {
     pub credential_hash: BytesN<32>,
     pub issued_ledger: u32,
     pub toolkit_unlocked: bool,
+    pub revoked: bool,
+    pub revoked_ledger: Option<u32>,
 }
 
 #[contractevent]
@@ -60,6 +65,16 @@ pub struct ToolkitUnlocked {
     #[topic]
     pub course_id: Symbol,
     pub unlocked_ledger: u32,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CredentialRevoked {
+    #[topic]
+    pub educator: Address,
+    #[topic]
+    pub course_id: Symbol,
+    pub revoked_ledger: u32,
 }
 
 #[contract]
@@ -99,6 +114,8 @@ impl MagistraPassCredentialsContract {
             credential_hash: credential_hash.clone(),
             issued_ledger,
             toolkit_unlocked: false,
+            revoked: false,
+            revoked_ledger: None,
         };
 
         env.storage().persistent().set(&key, &record);
@@ -145,6 +162,10 @@ impl MagistraPassCredentialsContract {
             .get(&key)
             .ok_or(MagistraPassError::CredentialNotFound)?;
 
+        if record.revoked {
+            return Err(MagistraPassError::CredentialAlreadyRevoked);
+        }
+
         if record.toolkit_unlocked {
             return Err(MagistraPassError::ToolkitAlreadyUnlocked);
         }
@@ -171,6 +192,58 @@ impl MagistraPassCredentialsContract {
         Ok(record)
     }
 
+    /// Revokes an active verifiable educator credential on Stellar Soroban.
+    ///
+    /// Enforces:
+    /// 1. `educator.require_auth()` so only the educator's wallet can authorize revocation.
+    /// 2. Credential must exist (`CredentialNotFound`).
+    /// 3. Credential must currently be active (`CredentialAlreadyRevoked` prevents duplicates).
+    /// 4. State transition to revoked (`revoked = true`, `revoked_ledger = Some(seq)`,
+    ///    `toolkit_unlocked = false`), counter increment, and `CredentialRevoked` event emission.
+    pub fn revoke_credential(
+        env: Env,
+        educator: Address,
+        course_id: Symbol,
+    ) -> Result<CredentialRecord, MagistraPassError> {
+        educator.require_auth();
+
+        let key = DataKey::Credential(educator.clone(), course_id.clone());
+        let mut record: CredentialRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(MagistraPassError::CredentialNotFound)?;
+
+        if record.revoked {
+            return Err(MagistraPassError::CredentialAlreadyRevoked);
+        }
+
+        let revoked_ledger = env.ledger().sequence();
+        record.revoked = true;
+        record.revoked_ledger = Some(revoked_ledger);
+        record.toolkit_unlocked = false;
+
+        env.storage().persistent().set(&key, &record);
+
+        let revoked_total: u32 = env
+            .storage()
+            .instance()
+            .get(&DataKey::TotalRevoked)
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalRevoked, &(revoked_total + 1));
+
+        CredentialRevoked {
+            educator,
+            course_id,
+            revoked_ledger,
+        }
+        .publish(&env);
+
+        Ok(record)
+    }
+
     /// Public zero-integration verification lookup for institutions and cultural passes.
     pub fn verify_credential(
         env: Env,
@@ -186,6 +259,14 @@ impl MagistraPassCredentialsContract {
         env.storage()
             .instance()
             .get(&DataKey::TotalIssued)
+            .unwrap_or(0)
+    }
+
+    /// Returns total verifiable credentials revoked by this contract.
+    pub fn total_revoked(env: Env) -> u32 {
+        env.storage()
+            .instance()
+            .get(&DataKey::TotalRevoked)
             .unwrap_or(0)
     }
 }
