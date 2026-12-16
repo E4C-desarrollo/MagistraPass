@@ -34,6 +34,13 @@ describe('Course catalog, pricing rules & toolkit unlock eligibility', () => {
       priceArs: 20000,
     });
     expect(ediCourses[0].modules.length).toBeGreaterThanOrEqual(4);
+
+    // Both in-person (presencial) and virtual sections must be populated with venue labels
+    const inPerson = FEATURED_COURSES.filter((c) => c.modality === 'presencial');
+    const virtual = FEATURED_COURSES.filter((c) => c.modality === 'virtual');
+    expect(inPerson.length).toBeGreaterThan(0);
+    expect(virtual.length).toBeGreaterThan(0);
+    expect(FEATURED_COURSES.every((c) => c.venueLabel.trim().length > 0)).toBe(true);
   });
 
   it('converts ARS prices to USDC deterministically and guards against invalid rates', () => {

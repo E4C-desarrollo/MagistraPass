@@ -6,7 +6,9 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Laptop,
   Layers,
+  MapPin,
   ShoppingBag,
 } from 'lucide-react';
 import { convertArsToUsdc, formatArs, formatUsdc } from '../services/rates';
@@ -78,7 +80,15 @@ export function CourseCard({
         </p>
 
         {/* Scannable highlights */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-slate-400">
+          <span className="inline-flex items-center gap-1 text-slate-300">
+            {course.modality === 'presencial' ? (
+              <MapPin className="h-3.5 w-3.5 text-amber-300" />
+            ) : (
+              <Laptop className="h-3.5 w-3.5 text-blue-300" />
+            )}
+            {course.venueLabel}
+          </span>
           <span className="inline-flex items-center gap-1">
             <Layers className="h-3.5 w-3.5 text-slate-500" />
             {course.modules.length} módulos

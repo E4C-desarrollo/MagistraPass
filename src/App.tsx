@@ -10,8 +10,10 @@ import {
   ExternalLink,
   HelpCircle,
   Landmark,
+  Laptop,
   Lock,
   LogOut,
+  MapPin,
   QrCode,
   Search,
   ShieldCheck,
@@ -272,6 +274,16 @@ export default function App() {
         ? FEATURED_COURSES
         : FEATURED_COURSES.filter((c) => c.track === selectedTrack),
     [selectedTrack]
+  );
+
+  const inPersonCourses = useMemo(
+    () => filteredCourses.filter((c) => c.modality === 'presencial'),
+    [filteredCourses]
+  );
+
+  const virtualCourses = useMemo(
+    () => filteredCourses.filter((c) => c.modality === 'virtual'),
+    [filteredCourses]
   );
 
   const activeCourse = useMemo(
@@ -668,22 +680,92 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                  {filteredCourses.map((course) => (
-                    <CourseCard
-                      key={course.id}
-                      course={course}
-                      bnaSellRate={bnaRate.sell}
-                      isOwned={receipt?.courseId === course.id}
-                      isCheckingOut={checkingOut && selectedCourseId === course.id}
-                      isAuthenticated={Boolean(session)}
-                      onCheckout={(courseId) => void handleCheckout(courseId)}
-                      onOpenCourse={(courseId) => {
-                        setSelectedCourseId(courseId);
-                        setRoute('course');
-                      }}
-                    />
-                  ))}
+                <div className="space-y-9">
+                  {/* Sección 1: Cursos Presenciales */}
+                  {inPersonCourses.length > 0 && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
+                            <MapPin className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <h3 className="text-base font-semibold text-slate-100">
+                              Cursos Presenciales
+                            </h3>
+                            <p className="text-xs text-slate-400">
+                              Talleres prácticos en sede con acreditación QR en persona
+                            </p>
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-amber-400/10 px-2.5 py-0.5 text-xs font-semibold text-amber-200 ring-1 ring-amber-300/20">
+                          {inPersonCourses.length}{' '}
+                          {inPersonCourses.length === 1 ? 'curso' : 'cursos'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        {inPersonCourses.map((course) => (
+                          <CourseCard
+                            key={course.id}
+                            course={course}
+                            bnaSellRate={bnaRate.sell}
+                            isOwned={receipt?.courseId === course.id}
+                            isCheckingOut={checkingOut && selectedCourseId === course.id}
+                            isAuthenticated={Boolean(session)}
+                            onCheckout={(courseId) => void handleCheckout(courseId)}
+                            onOpenCourse={(courseId) => {
+                              setSelectedCourseId(courseId);
+                              setRoute('course');
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Sección 2: Cursos Virtuales */}
+                  {virtualCourses.length > 0 && (
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
+                            <Laptop className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <h3 className="text-base font-semibold text-slate-100">
+                              Cursos Virtuales
+                            </h3>
+                            <p className="text-xs text-slate-400">
+                              100% online a tu ritmo, con acompañamiento de IA y credencial QR
+                            </p>
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-300 ring-1 ring-blue-400/25">
+                          {virtualCourses.length}{' '}
+                          {virtualCourses.length === 1 ? 'curso' : 'cursos'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        {virtualCourses.map((course) => (
+                          <CourseCard
+                            key={course.id}
+                            course={course}
+                            bnaSellRate={bnaRate.sell}
+                            isOwned={receipt?.courseId === course.id}
+                            isCheckingOut={checkingOut && selectedCourseId === course.id}
+                            isAuthenticated={Boolean(session)}
+                            onCheckout={(courseId) => void handleCheckout(courseId)}
+                            onOpenCourse={(courseId) => {
+                              setSelectedCourseId(courseId);
+                              setRoute('course');
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </section>
             </>

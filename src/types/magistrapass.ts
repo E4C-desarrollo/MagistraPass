@@ -34,9 +34,13 @@ export interface CourseModule {
 
 export type CourseTrack = 'IA' | 'Blockchain y Tokenización' | 'Ley 7018 (EDI)';
 
+export type CourseModality = 'presencial' | 'virtual';
+
 export interface Course {
   id: string;
   track: CourseTrack;
+  modality: CourseModality;
+  venueLabel: string;
   title: string;
   subtitle: string;
   instructor: string;

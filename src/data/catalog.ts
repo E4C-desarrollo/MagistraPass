@@ -11,6 +11,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'ai-inicial-01',
     track: 'IA',
+    modality: 'presencial',
+    venueLabel: 'Sede CABA · Casa de la Cultura',
     title: 'IA Inicial',
     subtitle:
       'Primeros pasos prácticos con inteligencia artificial para docentes activos: ahorrá tiempo en planificación semanal, consignas claras y materiales didácticos sin perder tu criterio pedagógico.',
@@ -63,6 +65,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'ai-intermedio-02',
     track: 'IA',
+    modality: 'virtual',
+    venueLabel: '100% Online · A tu ritmo',
     title: 'IA Intermedio',
     subtitle:
       'Diseño inverso, evaluación auténtica y diferenciación didáctica con IA: transformá consignas tradicionales en casos situados con rúbricas analíticas y devoluciones ágiles.',
@@ -115,6 +119,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'ai-avanzado-03',
     track: 'IA',
+    modality: 'virtual',
+    venueLabel: '100% Online · En vivo + asincrónico',
     title: 'IA Avanzado',
     subtitle:
       'Flujos de trabajo con asistentes contextuales, auditoría de sesgos/alucinaciones y liderazgo pedagógico en proyectos institucionales con inteligencia artificial.',
@@ -171,6 +177,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'blockchain-inicial-01',
     track: 'Blockchain y Tokenización',
+    modality: 'presencial',
+    venueLabel: 'Sede CABA · Taller práctico',
     title: 'Blockchain y Tokenización Inicial',
     subtitle:
       'Introducción clara y sin tecnicismos para docentes: entendé qué es blockchain, cómo funcionan las billeteras sin frases semilla con Pollar y por qué reemplazan a los certificados PDF.',
@@ -223,6 +231,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'blockchain-intermedio-02',
     track: 'Blockchain y Tokenización',
+    modality: 'virtual',
+    venueLabel: '100% Online · A tu ritmo',
     title: 'Blockchain y Tokenización Intermedio',
     subtitle:
       'Profundizá en la red Stellar, verificación pública on-chain en Stellar Expert, pases verificables con QR y utilidad post-checkout para comunidades docentes.',
@@ -275,6 +285,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'blockchain-avanzado-03',
     track: 'Blockchain y Tokenización',
+    modality: 'virtual',
+    venueLabel: '100% Online · Laboratorio guiado',
     title: 'Blockchain y Tokenización Avanzado',
     subtitle:
       'Contratos inteligentes Soroban en Stellar, activos del mundo real (RWA) y tesorería tokenizada con Etherfuse Stablebonds para formación avanzada de docentes y referentes.',
@@ -331,6 +343,8 @@ export const FEATURED_COURSES: Course[] = [
   {
     id: 'ley-7018-edi-integral',
     track: 'Ley 7018 (EDI)',
+    modality: 'presencial',
+    venueLabel: 'Sede CABA · Encuentros presenciales',
     title: 'Ley 7018 (EDI) — Curso Integral para Docentes',
     subtitle:
       'Formación docente integral alineada artículo por artículo con la Ley 7018 de Educación Digital Integral (sancionada el 5/11/2026): principios EDI, gobernanza de IA, rol FPD/RPD y prevención digital.',
