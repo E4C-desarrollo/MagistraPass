@@ -53,6 +53,7 @@ import {
   loadLocalEducatorState,
   saveLocalEducatorState,
   savePollarUserRole,
+  signOutSupabase,
   syncCredentialToSupabase,
   syncEducatorProfileToSupabase,
   syncEnrollmentToSupabase,
@@ -204,6 +205,7 @@ export default function App() {
   const [issuingCredential, setIssuingCredential] = useState(false);
   const [issueError, setIssueError] = useState<string | null>(null);
   const [copiedToolkitId, setCopiedToolkitId] = useState<string | null>(null);
+  const [logoutNotice, setLogoutNotice] = useState<string | null>(null);
 
   // Persist non-sensitive educator workflow state across refreshes (zero private keys)
   useEffect(() => {
@@ -427,7 +429,10 @@ export default function App() {
     if (pollar.isLivePollar && pollar.isAuthenticated) {
       pollar.logout();
     }
+    void signOutSupabase();
     clearLocalEducatorState();
+    setRoleOnboardingOpen(false);
+    setAssistantOpen(false);
     setSession(null);
     setReceipt(null);
     setCompletedModuleIds([]);
@@ -435,6 +440,8 @@ export default function App() {
     setCredential(null);
     setEducatorPhotoUrl(null);
     setRoute('marketplace');
+    setLogoutNotice('Sesión cerrada correctamente.');
+    window.setTimeout(() => setLogoutNotice(null), 3500);
   }
 
   const navItems: Array<{ id: AppRoute; label: string; badge?: string }> = [
@@ -520,13 +527,13 @@ export default function App() {
             <FreighterWalletButton />
 
             {session ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-2.5 py-1">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     if (pollar.isLivePollar) pollar.openWalletBalanceModal();
                   }}
-                  className="text-right"
+                  className="rounded-xl border border-slate-800 bg-canvas px-2.5 py-1 text-right transition hover:border-slate-700"
                   title={
                     pollar.isLivePollar
                       ? 'Ver balance y billetera en Pollar'
@@ -559,11 +566,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-canvas px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
                   title="Cerrar sesión"
                   aria-label="Cerrar sesión"
                 >
                   <LogOut className="h-3.5 w-3.5" />
+                  <span>Salir</span>
                 </button>
               </div>
             ) : (
@@ -582,6 +590,21 @@ export default function App() {
 
       {/* Main Content — spacious single column, AI Assistant available on demand */}
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {logoutNotice && (
+          <div
+            role="status"
+            className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-verify-400"
+          >
+            <span>{logoutNotice}</span>
+            <button
+              type="button"
+              onClick={() => setLogoutNotice(null)}
+              className="text-slate-400 hover:text-slate-200"
+            >
+              Cerrar
+            </button>
+          </div>
+        )}
         <div className="space-y-10">
           {/* ROUTE 1: MARKETPLACE & CHECKOUT */}
           {route === 'marketplace' && (

@@ -92,6 +92,16 @@ export function clearLocalEducatorState(): void {
   }
 }
 
+export async function signOutSupabase(): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+  try {
+    await client.auth.signOut();
+  } catch {
+    // Non-blocking
+  }
+}
+
 export function isValidUserRole(value: unknown): value is UserRole {
   return value === 'organizador' || value === 'asistente';
 }
