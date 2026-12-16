@@ -52,6 +52,22 @@ export interface Course {
   modules: CourseModule[];
 }
 
+export interface InPersonCheckInTicket {
+  ticketId: string;
+  nonce: string;
+  courseId: string;
+  courseTitle: string;
+  venueLabel: string;
+  educatorName: string;
+  stellarPublicKey: string;
+  receiptId: string;
+  paymentTxHash: string;
+  issuedAt: string;
+  status: 'active' | 'used';
+  usedAt?: string;
+  checkInUrl: string;
+}
+
 export interface CheckoutReceipt {
   receiptId: string;
   courseId: string;
@@ -63,6 +79,7 @@ export interface CheckoutReceipt {
   paymentTxHash: string;
   paidAt: string;
   provider: 'Pollar Checkout (Stellar)';
+  checkInTicket?: InPersonCheckInTicket;
 }
 
 export interface StellarCredential {

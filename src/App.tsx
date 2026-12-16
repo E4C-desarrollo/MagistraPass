@@ -33,11 +33,20 @@ import { PollarAuthModal } from './components/PollarAuthModal';
 import { PollarRoleOnboardingModal } from './components/PollarRoleOnboardingModal';
 import { useMagistraPollar } from './components/PollarRootProvider';
 import { UserGuideModal } from './components/UserGuideModal';
+import { VenueCheckInTicketCard } from './components/VenueCheckInTicketCard';
 import {
   CLASSROOM_TOOLKIT_RESOURCES,
   CULTURAL_ALLIANCE_PARTNERS,
   FEATURED_COURSES,
 } from './data/catalog';
+import {
+  createInPersonCheckInTicket,
+  getCheckInRedeemedAt,
+  parseCheckInSearchParams,
+  redeemSingleUseCheckInTicket,
+  type CheckInRedemptionResult,
+  type ParsedCheckInParams,
+} from './services/checkInTicket';
 import { loadOrganizerCohorts, saveOrganizerCohorts } from './services/organizer';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import {
@@ -72,6 +81,7 @@ import type {
   CheckoutReceipt,
   CourseTrack,
   EducatorSession,
+  InPersonCheckInTicket,
   LiveStellarVerification,
   OrganizerCohort,
   StellarCredential,
@@ -82,7 +92,7 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.has('tx') || params.has('verify')) return 'verify';
+      if (params.has('tx') || params.has('verify') || params.has('checkin')) return 'verify';
     }
     return 'marketplace';
   });
@@ -243,6 +253,13 @@ export default function App() {
   const [verifyingLive, setVerifyingLive] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [liveVerification, setLiveVerification] = useState<LiveStellarVerification | null>(null);
+  const [pendingCheckIn, setPendingCheckIn] = useState<ParsedCheckInParams | null>(() => {
+    if (typeof window !== 'undefined') {
+      return parseCheckInSearchParams(window.location.search);
+    }
+    return null;
+  });
+  const [checkInResult, setCheckInResult] = useState<CheckInRedemptionResult | null>(null);
 
   async function runLiveHorizonVerification(txHash: string) {
     setVerifyError(null);
@@ -351,13 +368,24 @@ export default function App() {
         exchangeRateArsPerUsd: bnaRate.sell,
         rateSource: bnaRate.source,
       });
-      const finalReceipt: CheckoutReceipt = livePaymentHash
+      const baseReceipt: CheckoutReceipt = livePaymentHash
         ? {
             ...nextReceipt,
             paymentTxHash: livePaymentHash,
             provider: 'Pollar Checkout (Stellar)',
           }
         : nextReceipt;
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : 'https://magistrapass.vercel.app';
+      const checkInTicket = createInPersonCheckInTicket({
+        course,
+        session,
+        receipt: baseReceipt,
+        origin,
+      });
+      const finalReceipt: CheckoutReceipt = checkInTicket
+        ? { ...baseReceipt, checkInTicket }
+        : baseReceipt;
       setReceipt(finalReceipt);
       void syncEnrollmentToSupabase(finalReceipt);
       setCompletedModuleIds([]);
@@ -413,6 +441,40 @@ export default function App() {
       );
     } finally {
       setIssuingCredential(false);
+    }
+  }
+
+  function handleSimulateReceptionScan(ticket: InPersonCheckInTicket) {
+    setPendingCheckIn({
+      ticketId: ticket.ticketId,
+      nonce: ticket.nonce,
+      courseId: ticket.courseId,
+    });
+    setCheckInResult(null);
+    setRoute('verify');
+  }
+
+  function handleRedeemCheckInAtReception() {
+    if (!pendingCheckIn) return;
+    const result = redeemSingleUseCheckInTicket({
+      ticketId: pendingCheckIn.ticketId,
+      nonce: pendingCheckIn.nonce,
+      expectedTicket: receipt?.checkInTicket ?? null,
+    });
+    setCheckInResult(result);
+    if (result.ok && result.usedAt && receipt?.checkInTicket?.ticketId === result.ticketId) {
+      setReceipt((prev) =>
+        prev && prev.checkInTicket
+          ? {
+              ...prev,
+              checkInTicket: {
+                ...prev.checkInTicket,
+                status: 'used',
+                usedAt: result.usedAt,
+              },
+            }
+          : prev
+      );
     }
   }
 
@@ -774,6 +836,19 @@ export default function App() {
           {/* ROUTE 2: COURSE PLAYER */}
           {route === 'course' && (
             <section className="space-y-5">
+              {coursePurchased && receipt?.checkInTicket && (() => {
+                const redeemedAt = getCheckInRedeemedAt(receipt.checkInTicket.ticketId);
+                const syncedTicket: InPersonCheckInTicket = redeemedAt
+                  ? { ...receipt.checkInTicket, status: 'used', usedAt: redeemedAt }
+                  : receipt.checkInTicket;
+                return (
+                  <VenueCheckInTicketCard
+                    ticket={syncedTicket}
+                    onSimulateReceptionScan={handleSimulateReceptionScan}
+                  />
+                );
+              })()}
+
               <div className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -1297,6 +1372,88 @@ export default function App() {
           {/* ROUTE 6: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
           {route === 'verify' && (
             <section className="space-y-5 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+              {pendingCheckIn && (() => {
+                const matchedCourse = FEATURED_COURSES.find((c) => c.id === pendingCheckIn.courseId);
+                const alreadyUsedAt = getCheckInRedeemedAt(pendingCheckIn.ticketId);
+                return (
+                  <div className="space-y-3 rounded-xl border border-amber-400/35 bg-amber-400/10 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">
+                          Control de Recepción · QR de Uso Único
+                        </p>
+                        <h2 className="mt-1 text-base font-bold text-slate-50">
+                          Entrada {pendingCheckIn.ticketId}
+                          {matchedCourse ? ` — ${matchedCourse.title}` : ''}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingCheckIn(null);
+                          setCheckInResult(null);
+                        }}
+                        className="text-xs text-amber-200/80 underline hover:text-amber-100"
+                      >
+                        Cerrar control
+                      </button>
+                    </div>
+
+                    {checkInResult ? (
+                      checkInResult.ok ? (
+                        <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-4 py-3 text-xs text-emerald-200">
+                          <strong className="font-semibold text-verify-400">
+                            Ingreso registrado con éxito.
+                          </strong>{' '}
+                          Este QR quedó invalidado permanentemente (
+                          {checkInResult.usedAt
+                            ? new Date(checkInResult.usedAt).toLocaleString('es-AR')
+                            : 'ahora'}
+                          ).
+                        </div>
+                      ) : (
+                        <div
+                          role="alert"
+                          className="rounded-lg border border-red-500/35 bg-red-500/15 px-4 py-3 text-xs text-red-200"
+                        >
+                          {checkInResult.reason === 'already-used'
+                            ? `Acceso denegado: este QR de uso único ya fue utilizado el ${
+                                checkInResult.usedAt
+                                  ? new Date(checkInResult.usedAt).toLocaleString('es-AR')
+                                  : 'registro previo'
+                              }.`
+                            : 'QR inválido o manipulado. Solicitá al docente mostrar su entrada original desde MagistraPass.'}
+                        </div>
+                      )
+                    ) : alreadyUsedAt ? (
+                      <div
+                        role="alert"
+                        className="rounded-lg border border-red-500/35 bg-red-500/15 px-4 py-3 text-xs text-red-200"
+                      >
+                        Este QR ya fue utilizado en recepción el{' '}
+                        <strong>{new Date(alreadyUsedAt).toLocaleString('es-AR')}</strong>. No puede
+                        volver a escanearse.
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-canvas/80 px-4 py-3">
+                        <p className="text-xs text-slate-300">
+                          Código válido y sin usar. Al confirmar, se registra la asistencia presencial
+                          y el QR queda inutilizado.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleRedeemCheckInAtReception}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-verify-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-verify-500"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                          Registrar ingreso (invalidar QR)
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
               {isCulturalVerifyContext && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
                   <div className="flex items-center gap-2 font-semibold">

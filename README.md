@@ -94,6 +94,7 @@ All courses are designed exclusively for active educators (zero student profiles
 - **V0.25** — Added dedicated **Panel Organizador** (`organizer` route, `src/components/OrganizerPanel.tsx`, `src/services/organizer.ts`) exclusively unlocked for users who onboarded as `organizador` via Pollar, enabling educator cohort creation, shareable verification links, and 1-click gate QR verification, plus Vitest coverage (`src/__tests__/organizer-panel.test.ts`).
 - **V0.26** — Made session logout clearly visible in the header (`Salir` button with icon + label), wired Supabase `signOutSupabase()` alongside Pollar logout and local state reset (preserving the first-time role registry), and added a non-intrusive logout confirmation banner.
 - **V0.27** — Split the educator catalog into two distinct sections: **Cursos Presenciales** (in-person workshops with venue/QR accreditation) and **Cursos Virtuales** (100% online self-paced/guided courses), adding `modality` and `venueLabel` to `Course`, modality badges on `CourseCard`, and Vitest assertions.
+- **V0.28** — Added single-use venue reception QR check-in tickets generated upon Pollar payment for **Cursos Presenciales** (`src/services/checkInTicket.ts`, `src/components/VenueCheckInTicketCard.tsx`), with reception scan/redemption UI (`/?checkin=TKT-...&nonce=...`), permanent single-use invalidation blocking replay scans, printable ticket layout, and Vitest coverage (`src/__tests__/venue-checkin-qr.test.ts`).
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**
