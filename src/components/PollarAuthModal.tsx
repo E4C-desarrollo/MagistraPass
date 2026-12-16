@@ -1,7 +1,12 @@
-import { useState, type FormEvent } from 'react';
-import { ShieldCheck, Wallet, X } from 'lucide-react';
-import { isPollarLiveConfigured, signInWithPollar } from '../services/pollar';
-import type { EducatorSession } from '../types/magistrapass';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Briefcase, CheckCircle2, GraduationCap, ShieldCheck, Wallet, X } from 'lucide-react';
+import {
+  getDeterministicPollarPublicKeyForEmail,
+  isPollarLiveConfigured,
+  signInWithPollar,
+} from '../services/pollar';
+import { getSavedPollarUserRole, savePollarUserRole } from '../services/storage';
+import type { EducatorSession, UserRole } from '../types/magistrapass';
 
 interface PollarAuthModalProps {
   open: boolean;
@@ -14,14 +19,29 @@ export function PollarAuthModal({ open, onClose, onAuthenticated }: PollarAuthMo
   const [email, setEmail] = useState('laura.fernandez@docente.edu.ar');
   const [institution, setInstitution] = useState('Instituto Superior de Formación Docente');
   const [specialty, setSpecialty] = useState('Didáctica y Tecnología Educativa');
+  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const existingRole = useMemo(() => {
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed.includes('@')) return null;
+    const key = getDeterministicPollarPublicKeyForEmail(trimmed);
+    return getSavedPollarUserRole(key);
+  }, [email, open]);
 
   if (!open) return null;
 
   async function handleSubmit(e: FormEvent, provider: 'pollar-google' | 'pollar-email') {
     e.preventDefault();
     setError(null);
+
+    const effectiveRole = existingRole ?? selectedRole;
+    if (!effectiveRole) {
+      setError('Al darte de alta por primera vez, elegí si sos Organizador o Asistente.');
+      return;
+    }
+
     setLoading(true);
     try {
       const session = await signInWithPollar({
@@ -30,7 +50,11 @@ export function PollarAuthModal({ open, onClose, onAuthenticated }: PollarAuthMo
         institution,
         specialty,
         provider,
+        role: effectiveRole,
       });
+      if (!existingRole) {
+        savePollarUserRole(session.stellarPublicKey, effectiveRole);
+      }
       onAuthenticated(session);
       onClose();
     } catch (err) {
@@ -127,6 +151,79 @@ export function PollarAuthModal({ open, onClose, onAuthenticated }: PollarAuthMo
               />
             </div>
           </div>
+
+          {/* First-time Pollar sign-up role selector (asked once per account) */}
+          {existingRole ? (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-verify-400">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                Cuenta ya registrada en Pollar
+              </span>
+              <span className="rounded-full bg-surface px-2.5 py-0.5 font-semibold capitalize text-slate-100 ring-1 ring-slate-700">
+                {existingRole}
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-300">
+                  Elegí tu perfil (solo la primera vez)
+                </span>
+                <span className="text-[11px] text-blue-300">Obligatorio</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Elegir perfil inicial">
+                {(
+                  [
+                    {
+                      id: 'asistente',
+                      title: 'Asistente',
+                      subtitle: 'Cursar y recibir credencial',
+                      icon: GraduationCap,
+                    },
+                    {
+                      id: 'organizador',
+                      title: 'Organizador',
+                      subtitle: 'Gestionar y validar QR',
+                      icon: Briefcase,
+                    },
+                  ] as const
+                ).map(({ id, title, subtitle, icon: Icon }) => {
+                  const active = selectedRole === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setSelectedRole(id);
+                        setError(null);
+                      }}
+                      className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                        active
+                          ? 'border-cobalt-500 bg-blue-500/15 ring-2 ring-blue-500/30'
+                          : 'border-slate-800 bg-canvas/70 hover:border-slate-700 hover:bg-surfaceAlt/60'
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                          active ? 'bg-cobalt-600 text-white' : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-semibold text-slate-100">{title}</span>
+                        <span className="block text-[11px] leading-snug text-slate-400">
+                          {subtitle}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {error && (
             <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300" role="alert">

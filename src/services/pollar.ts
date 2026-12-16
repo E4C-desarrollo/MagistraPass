@@ -1,4 +1,4 @@
-import type { CheckoutReceipt, EducatorSession } from '../types/magistrapass';
+import type { CheckoutReceipt, EducatorSession, UserRole } from '../types/magistrapass';
 
 const POLLAR_PUBLISHABLE_KEY = import.meta.env.VITE_POLLAR_PUBLISHABLE_KEY?.trim() || '';
 
@@ -52,6 +52,12 @@ export interface PollarSignInInput {
   institution: string;
   specialty: string;
   provider: 'pollar-google' | 'pollar-email';
+  role?: UserRole;
+}
+
+export function getDeterministicPollarPublicKeyForEmail(email: string): string {
+  const sanitizedEmail = email.trim().toLowerCase();
+  return generateDeterministicStellarPublicKey(`magistrapass:${sanitizedEmail}`);
 }
 
 /**
@@ -68,7 +74,7 @@ export async function signInWithPollar(input: PollarSignInInput): Promise<Educat
 
   await new Promise((resolve) => setTimeout(resolve, 450));
 
-  const stellarPublicKey = generateDeterministicStellarPublicKey(`magistrapass:${sanitizedEmail}`);
+  const stellarPublicKey = getDeterministicPollarPublicKeyForEmail(sanitizedEmail);
 
   return {
     educatorId: `edu_${sanitizedEmail.replace(/[^a-z0-9]/g, '').slice(0, 14)}`,
@@ -76,6 +82,7 @@ export async function signInWithPollar(input: PollarSignInInput): Promise<Educat
     email: sanitizedEmail,
     institution: input.institution.trim() || 'Docente Independiente',
     specialty: input.specialty.trim() || 'Formación Docente',
+    ...(input.role ? { role: input.role } : {}),
     stellarPublicKey,
     authProvider: input.provider,
     mode: isPollarLiveConfigured() ? 'live-pollar' : 'testnet-demo',

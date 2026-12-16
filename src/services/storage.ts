@@ -1,9 +1,16 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { CheckoutReceipt, EducatorSession, StellarCredential } from '../types/magistrapass';
+import type {
+  CheckoutReceipt,
+  EducatorSession,
+  StellarCredential,
+  UserRole,
+} from '../types/magistrapass';
+import { isSafeEducatorPhotoDataUrl } from './educatorPhoto';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 const STORAGE_KEY = 'magistrapass:v1:educator_state';
+const ROLE_REGISTRY_KEY = 'magistrapass:v1:pollar_user_roles';
 
 let cachedSupabaseClient: SupabaseClient | null = null;
 
@@ -35,6 +42,7 @@ export interface PersistedEducatorState {
   completedModuleIds: string[];
   moduleNotes: Record<string, string>;
   credential: StellarCredential | null;
+  educatorPhotoUrl?: string;
 }
 
 export function loadLocalEducatorState(): PersistedEducatorState | null {
@@ -44,6 +52,10 @@ export function loadLocalEducatorState(): PersistedEducatorState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedEducatorState>;
     if (!parsed || typeof parsed !== 'object') return null;
+
+    const safePhoto = isSafeEducatorPhotoDataUrl(parsed.educatorPhotoUrl)
+      ? parsed.educatorPhotoUrl
+      : undefined;
 
     return {
       session: parsed.session ?? null,
@@ -55,6 +67,7 @@ export function loadLocalEducatorState(): PersistedEducatorState | null {
       moduleNotes:
         parsed.moduleNotes && typeof parsed.moduleNotes === 'object' ? parsed.moduleNotes : {},
       credential: parsed.credential ?? null,
+      ...(safePhoto ? { educatorPhotoUrl: safePhoto } : {}),
     };
   } catch {
     return null;
@@ -76,6 +89,53 @@ export function clearLocalEducatorState(): void {
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Ignore
+  }
+}
+
+export function isValidUserRole(value: unknown): value is UserRole {
+  return value === 'organizador' || value === 'asistente';
+}
+
+function loadRoleRegistry(): Record<string, UserRole> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(ROLE_REGISTRY_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const clean: Record<string, UserRole> = {};
+    for (const [key, val] of Object.entries(parsed)) {
+      if (isValidUserRole(val)) {
+        clean[key] = val;
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Looks up whether a Pollar public Stellar address has already completed first-time role onboarding.
+ * Persists across sign-outs so returning users are NOT asked to pick their role again.
+ */
+export function getSavedPollarUserRole(stellarPublicKey: string): UserRole | null {
+  const normalized = stellarPublicKey.trim();
+  if (!normalized) return null;
+  const registry = loadRoleRegistry();
+  return registry[normalized] ?? null;
+}
+
+export function savePollarUserRole(stellarPublicKey: string, role: UserRole): void {
+  if (typeof window === 'undefined') return;
+  const normalized = stellarPublicKey.trim();
+  if (!normalized || !isValidUserRole(role)) return;
+  try {
+    const registry = loadRoleRegistry();
+    registry[normalized] = role;
+    window.localStorage.setItem(ROLE_REGISTRY_KEY, JSON.stringify(registry));
+  } catch {
+    // Ignore storage quota or private-mode restrictions
   }
 }
 

@@ -1,29 +1,31 @@
 import { useState, type FormEvent } from 'react';
-import { Bot, Send, Sparkles } from 'lucide-react';
+import { Bot, Send, Sparkles, X } from 'lucide-react';
 import { askEducatorAssistant, getContextualQuickPrompts } from '../services/aiAssistant';
 import type { AIMessage, AIWorkflowContext, AppRoute } from '../types/magistrapass';
 
 interface AIAssistantPanelProps {
   context: AIWorkflowContext;
   onNavigate: (route: AppRoute) => void;
+  onClose?: () => void;
 }
 
 const ROUTE_LABELS: Record<AppRoute, string> = {
-  marketplace: 'Catálogo y Checkout',
+  marketplace: 'Catálogo',
   course: 'Mi Curso',
-  credential: 'Credencial Stellar',
-  toolkit: 'Toolkit Docente',
+  credential: 'Credencial',
+  toolkit: 'Toolkit',
   'cultural-pass': 'Pase Cultural',
-  verify: 'Verificación Pública',
+  verify: 'Verificación',
+  organizer: 'Organizador',
 };
 
-export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps) {
+export function AIAssistantPanel({ context, onNavigate, onClose }: AIAssistantPanelProps) {
   const [messages, setMessages] = useState<AIMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
       content:
-        'Soy tu asistente docente contextual. Leo en qué paso estás (checkout, curso, credencial en Stellar o toolkit) para ayudarte a bajar cada concepto al aula y completar las acciones on-chain sin fricción.',
+        '¡Hola! Te acompaño paso a paso para elegir tu curso, llevar cada idea al aula y activar tu credencial. ¿Qué necesitás hoy?',
       timestamp: 'Ahora',
     },
   ]);
@@ -60,44 +62,52 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
   }
 
   return (
-    <aside className="flex h-full flex-col rounded-2xl border border-slate-800 bg-surface shadow-lg shadow-black/20">
-      <div className="border-b border-slate-800 p-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20">
-            <Bot className="h-5 w-5" />
+    <aside className="flex max-h-[min(600px,80vh)] w-full flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-surface shadow-2xl shadow-black/50">
+      <div className="border-b border-slate-800 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20">
+              <Bot className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-100">Asistente Docente IA</h2>
+              <p className="text-[11px] text-slate-400">En {ROUTE_LABELS[context.route]}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-100">Asistente Docente IA</h2>
-            <p className="text-xs text-slate-400">Contextual · Pantalla: {ROUTE_LABELS[context.route]}</p>
-          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+              aria-label="Cerrar asistente IA"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+        <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px]">
           <span
             className={`rounded-full px-2 py-0.5 font-medium ${
               context.educatorConnected
                 ? 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25'
-                : 'bg-slate-800 text-slate-400'
+                : 'bg-slate-800/90 text-slate-400'
             }`}
           >
-            {context.educatorConnected ? 'Pollar activo' : 'Sin sesión'}
+            {context.educatorConnected ? 'Sesión activa' : 'Sin sesión'}
           </span>
-          <span className="rounded-full bg-slate-800 px-2 py-0.5 font-medium text-slate-300">
+          <span className="rounded-full bg-slate-800/90 px-2 py-0.5 font-medium text-slate-300">
             Módulos {context.completedModulesCount}/{context.totalModulesCount}
           </span>
-          <span
-            className={`rounded-full px-2 py-0.5 font-medium ${
-              context.credentialIssued
-                ? 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            {context.credentialIssued ? 'Credencial Stellar' : 'Credencial pendiente'}
-          </span>
+          {context.credentialIssued && (
+            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-verify-400 ring-1 ring-emerald-400/25">
+              Credencial emitida
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="max-h-[420px] flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -151,7 +161,7 @@ export function AIAssistantPanel({ context, onNavigate }: AIAssistantPanelProps)
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Consultá sobre tu clase o paso on-chain…"
+            placeholder="Preguntá sobre tu clase o curso…"
             className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
           <button

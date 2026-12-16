@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   Award,
-  BookOpen,
+  Bot,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   HelpCircle,
@@ -13,16 +15,20 @@ import {
   QrCode,
   Search,
   ShieldCheck,
-  ShoppingBag,
   Sparkles,
   Unlock,
   Wallet,
 } from 'lucide-react';
 import { AIAssistantPanel } from './components/AIAssistantPanel';
+import { CourseCard } from './components/CourseCard';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { CulturalPassCard } from './components/CulturalPassCard';
+import { EducatorPhotoUploader } from './components/EducatorPhotoUploader';
 import { FreighterWalletButton } from './components/FreighterWalletButton';
+import { HeroSection } from './components/HeroSection';
+import { OrganizerPanel } from './components/OrganizerPanel';
 import { PollarAuthModal } from './components/PollarAuthModal';
+import { PollarRoleOnboardingModal } from './components/PollarRoleOnboardingModal';
 import { useMagistraPollar } from './components/PollarRootProvider';
 import { UserGuideModal } from './components/UserGuideModal';
 import {
@@ -30,21 +36,23 @@ import {
   CULTURAL_ALLIANCE_PARTNERS,
   FEATURED_COURSES,
 } from './data/catalog';
+import { loadOrganizerCohorts, saveOrganizerCohorts } from './services/organizer';
 import { executePollarCheckout, shortenStellarAddress } from './services/pollar';
 import {
   convertArsToUsdc,
   DEFAULT_BNA_RATE,
   fetchBnaOfficialRate,
   formatArs,
-  formatUsdc,
   type BnaExchangeRate,
 } from './services/rates';
 import { issueStellarCredential, verifyStellarTransaction } from './services/stellar';
 import {
   clearLocalEducatorState,
+  getSavedPollarUserRole,
   isSupabaseConfigured,
   loadLocalEducatorState,
   saveLocalEducatorState,
+  savePollarUserRole,
   syncCredentialToSupabase,
   syncEducatorProfileToSupabase,
   syncEnrollmentToSupabase,
@@ -62,7 +70,9 @@ import type {
   CourseTrack,
   EducatorSession,
   LiveStellarVerification,
+  OrganizerCohort,
   StellarCredential,
+  UserRole,
 } from './types/magistrapass';
 
 export default function App() {
@@ -82,15 +92,39 @@ export default function App() {
     () => initialPersisted?.session ?? null
   );
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [roleOnboardingOpen, setRoleOnboardingOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [expandedToolkitIds, setExpandedToolkitIds] = useState<string[]>([]);
+  const [organizerCohorts, setOrganizerCohorts] = useState<OrganizerCohort[]>(() =>
+    loadOrganizerCohorts()
+  );
+
+  function handleCreateOrganizerCohort(cohort: OrganizerCohort) {
+    setOrganizerCohorts((prev) => {
+      const next = [cohort, ...prev];
+      saveOrganizerCohorts(next);
+      return next;
+    });
+  }
 
   // Sync live @pollar/react embedded wallet session when VITE_POLLAR_PUBLISHABLE_KEY is active
   useEffect(() => {
     if (!pollar.isLivePollar) return;
 
     if (pollar.isAuthenticated && pollar.walletAddress) {
+      const savedRole = getSavedPollarUserRole(pollar.walletAddress);
+      if (!savedRole) {
+        setRoleOnboardingOpen(true);
+      }
+
       setSession((prev) => {
-        if (prev && prev.stellarPublicKey === pollar.walletAddress && prev.mode === 'live-pollar') {
+        if (
+          prev &&
+          prev.stellarPublicKey === pollar.walletAddress &&
+          prev.mode === 'live-pollar' &&
+          (prev.role === savedRole || !savedRole)
+        ) {
           return prev;
         }
         return {
@@ -99,15 +133,32 @@ export default function App() {
           email: prev?.email || 'docente@magistrapass.app',
           institution: prev?.institution || 'MagistraPass Educator',
           specialty: prev?.specialty || 'Formación Docente',
+          ...(savedRole ? { role: savedRole } : prev?.role ? { role: prev.role } : {}),
           stellarPublicKey: pollar.walletAddress!,
           authProvider: pollar.walletProvider === 'google' ? 'pollar-google' : 'pollar-email',
           mode: 'live-pollar',
         };
       });
     } else if (!pollar.isAuthenticated) {
+      setRoleOnboardingOpen(false);
       setSession((prev) => (prev?.mode === 'live-pollar' ? null : prev));
     }
   }, [pollar.isLivePollar, pollar.isAuthenticated, pollar.walletAddress, pollar.walletProvider]);
+
+  function handleCompleteRoleOnboarding(params: { role: UserRole; fullName: string }) {
+    if (!session) return;
+    savePollarUserRole(session.stellarPublicKey, params.role);
+    setSession((prev) =>
+      prev
+        ? {
+            ...prev,
+            role: params.role,
+            fullName: params.fullName,
+          }
+        : prev
+    );
+    setRoleOnboardingOpen(false);
+  }
 
   function handleOpenAuth() {
     if (pollar.isLivePollar) {
@@ -147,6 +198,9 @@ export default function App() {
   const [credential, setCredential] = useState<StellarCredential | null>(
     () => initialPersisted?.credential ?? null
   );
+  const [educatorPhotoUrl, setEducatorPhotoUrl] = useState<string | null>(
+    () => initialPersisted?.educatorPhotoUrl ?? initialPersisted?.credential?.educatorPhotoUrl ?? null
+  );
   const [issuingCredential, setIssuingCredential] = useState(false);
   const [issueError, setIssueError] = useState<string | null>(null);
   const [copiedToolkitId, setCopiedToolkitId] = useState<string | null>(null);
@@ -160,8 +214,9 @@ export default function App() {
       completedModuleIds,
       moduleNotes,
       credential,
+      ...(educatorPhotoUrl ? { educatorPhotoUrl } : {}),
     });
-  }, [session, selectedCourseId, receipt, completedModuleIds, moduleNotes, credential]);
+  }, [session, selectedCourseId, receipt, completedModuleIds, moduleNotes, credential, educatorPhotoUrl]);
 
   useEffect(() => {
     if (session) {
@@ -310,6 +365,18 @@ export default function App() {
     });
   }
 
+  function handleEducatorPhotoChange(nextPhotoUrl: string | null) {
+    setEducatorPhotoUrl(nextPhotoUrl);
+    setCredential((prev) => {
+      if (!prev) return prev;
+      if (nextPhotoUrl) {
+        return { ...prev, educatorPhotoUrl: nextPhotoUrl };
+      }
+      const { educatorPhotoUrl: _removed, ...rest } = prev;
+      return rest;
+    });
+  }
+
   async function handleIssueCredential() {
     if (!session || !allModulesCompleted) return;
     setIssueError(null);
@@ -319,10 +386,13 @@ export default function App() {
         session,
         course: activeCourse,
       });
-      setCredential(issued);
-      void syncCredentialToSupabase(issued);
-      setVerifyTxInput(issued.transactionHash);
-      void runLiveHorizonVerification(issued.transactionHash);
+      const credentialWithPhoto: StellarCredential = educatorPhotoUrl
+        ? { ...issued, educatorPhotoUrl }
+        : issued;
+      setCredential(credentialWithPhoto);
+      void syncCredentialToSupabase(credentialWithPhoto);
+      setVerifyTxInput(credentialWithPhoto.transactionHash);
+      void runLiveHorizonVerification(credentialWithPhoto.transactionHash);
     } catch (err) {
       setIssueError(
         err instanceof Error ? err.message : 'No se pudo emitir la credencial en Stellar Testnet.'
@@ -347,6 +417,12 @@ export default function App() {
     }
   }
 
+  function toggleToolkitPreview(id: string) {
+    setExpandedToolkitIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
   function handleSignOut() {
     if (pollar.isLivePollar && pollar.isAuthenticated) {
       pollar.logout();
@@ -357,11 +433,12 @@ export default function App() {
     setCompletedModuleIds([]);
     setModuleNotes({});
     setCredential(null);
+    setEducatorPhotoUrl(null);
     setRoute('marketplace');
   }
 
   const navItems: Array<{ id: AppRoute; label: string; badge?: string }> = [
-    { id: 'marketplace', label: 'Catálogo y Checkout' },
+    { id: 'marketplace', label: 'Catálogo' },
     {
       id: 'course',
       label: 'Mi Curso',
@@ -369,12 +446,12 @@ export default function App() {
     },
     {
       id: 'credential',
-      label: 'Credencial Stellar',
-      badge: credential ? 'Emitida' : undefined,
+      label: 'Credencial',
+      badge: credential ? 'Lista' : undefined,
     },
     {
       id: 'toolkit',
-      label: 'Toolkit Docente',
+      label: 'Toolkit',
       badge: toolkitUnlocked ? 'Activo' : undefined,
     },
     {
@@ -382,27 +459,27 @@ export default function App() {
       label: 'Pase Cultural',
       badge: culturalPass ? 'Activo' : undefined,
     },
-    { id: 'verify', label: 'Verificar QR' },
+    ...(session?.role === 'organizador'
+      ? [{ id: 'organizer' as AppRoute, label: 'Organizador', badge: 'Org' }]
+      : []),
+    { id: 'verify', label: 'Verificar' },
   ];
 
   return (
     <div className="min-h-screen bg-canvas text-slate-100">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
-              <Award className="h-5 w-5" />
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-surface/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setRoute('marketplace')}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
+              <Award className="h-4 w-4" />
             </div>
-            <div>
-              <span className="block text-base font-bold tracking-tight text-slate-50">
-                MagistraPass
-              </span>
-              <span className="block text-[11px] text-slate-400">
-                Docentes activos · Stellar + Pollar
-              </span>
-            </div>
-          </div>
+            <span className="text-base font-bold tracking-tight text-slate-50">MagistraPass</span>
+          </button>
 
           <nav className="flex flex-wrap items-center gap-1" aria-label="Flujo principal">
             {navItems.map((item) => {
@@ -412,7 +489,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setRoute(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                     active
                       ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25'
                       : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'
@@ -433,17 +510,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => setGuideModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
-              title="Abrir manual de usuario paso a paso"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-canvas px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
+              title="Abrir guía paso a paso"
             >
               <HelpCircle className="h-4 w-4 text-blue-400" />
-              Guía
+              <span className="hidden sm:inline">Guía</span>
             </button>
 
             <FreighterWalletButton />
 
             {session ? (
-              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-3 py-1.5">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-canvas px-2.5 py-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -458,225 +535,132 @@ export default function App() {
                 >
                   <p className="text-xs font-semibold text-slate-100">
                     {session.fullName}
+                    {session.role && (
+                      <span
+                        className={`ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold capitalize ${
+                          session.role === 'organizador'
+                            ? 'bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/25'
+                            : 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25'
+                        }`}
+                      >
+                        {session.role}
+                      </span>
+                    )}
                     {session.mode === 'live-pollar' && (
                       <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-verify-400">
-                        Pollar Live
+                        Live
                       </span>
                     )}
                   </p>
-                  <p className="font-mono text-[11px] text-verify-400">
+                  <p className="font-mono text-[10px] text-verify-400">
                     {shortenStellarAddress(session.stellarPublicKey)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                   title="Cerrar sesión"
                   aria-label="Cerrar sesión"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={handleOpenAuth}
-                className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-500"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-cobalt-500 sm:text-sm"
               >
                 <Wallet className="h-4 w-4" />
-                Ingresar con Pollar
+                Ingresar
               </button>
             )}
           </div>
         </div>
       </header>
 
-      {/* Main Layout: Workflow Content + Context-Aware AI Teaching Assistant */}
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-7 sm:px-6 lg:grid-cols-[1fr_360px] lg:items-start">
-        <div className="space-y-6">
+      {/* Main Content — spacious single column, AI Assistant available on demand */}
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="space-y-10">
           {/* ROUTE 1: MARKETPLACE & CHECKOUT */}
           {route === 'marketplace' && (
             <>
-              <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20 sm:p-8">
-                <div className="max-w-2xl">
-                  <h1 className="text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
-                    Formación docente práctica con credenciales verificables en Stellar
-                  </h1>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                    Adquirí cursos y packs de estudio con tu billetera embebida de{' '}
-                    <strong className="font-semibold text-white">Pollar</strong>, reemplazá los PDF
-                    estáticos por una credencial verificable on-chain y desbloqueá tu toolkit de
-                    aula inmediatamente después de completar la cursada.
-                  </p>
-                </div>
+              <HeroSection
+                session={session}
+                coursePurchased={coursePurchased}
+                onOpenAuth={handleOpenAuth}
+                onNavigate={setRoute}
+                onOpenAssistant={() => setAssistantOpen(true)}
+              />
 
-                <div className="mt-6 grid grid-cols-1 gap-3 border-t border-slate-800 pt-5 sm:grid-cols-4">
-                  {[
-                    { step: '1', label: 'Acceso y pago con Pollar' },
-                    { step: '2', label: 'Cursada guiada con IA' },
-                    { step: '3', label: 'Credencial Stellar + QR' },
-                    { step: '4', label: 'Desbloqueo del Toolkit' },
-                  ].map((item) => (
-                    <div key={item.step} className="flex items-center gap-2.5 text-xs text-slate-300">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/15 font-semibold text-blue-300 ring-1 ring-blue-400/25">
-                        {item.step}
-                      </span>
-                      <span className="font-medium">{item.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <section id="catalogo-cursos" className="scroll-mt-24 space-y-5">
+                <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-slate-100">
-                      Cursos y Packs de Estudio para Docentes Activos
+                    <h2 className="font-serif text-2xl font-medium tracking-tight text-slate-50 sm:text-3xl">
+                      Elegí tu próximo curso
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      Precios en Pesos Argentinos (ARS) con equivalencia en vivo en USDC ·{' '}
+                    <p className="mt-1 text-xs text-slate-400">
+                      Valores en pesos argentinos · Ref. BNA:{' '}
                       <span className="font-medium text-verify-400">
-                        {bnaRate.source}: {formatArs(bnaRate.sell)} / USD
+                        {formatArs(bnaRate.sell)} / USD
                       </span>
-                      {bnaRate.live ? ' (en vivo)' : ''}
                     </p>
                   </div>
-                  <span className="text-xs text-slate-400">
-                    Uso exclusivo docente · Cero datos de alumnos
-                  </span>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: 'all', label: `Todos (${FEATURED_COURSES.length})` },
+                        {
+                          id: 'IA',
+                          label: `IA (${FEATURED_COURSES.filter((c) => c.track === 'IA').length})`,
+                        },
+                        {
+                          id: 'Blockchain y Tokenización',
+                          label: `Blockchain (${FEATURED_COURSES.filter((c) => c.track === 'Blockchain y Tokenización').length})`,
+                        },
+                        {
+                          id: 'Ley 7018 (EDI)',
+                          label: `Ley 7018 (${FEATURED_COURSES.filter((c) => c.track === 'Ley 7018 (EDI)').length})`,
+                        },
+                      ] as const
+                    ).map((tab) => {
+                      const active = selectedTrack === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setSelectedTrack(tab.id)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                            active
+                              ? 'bg-cobalt-600 text-white'
+                              : 'border border-slate-800 bg-surface text-slate-300 hover:bg-slate-800 hover:text-slate-100'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {(
-                    [
-                      { id: 'all', label: `Todos (${FEATURED_COURSES.length})` },
-                      {
-                        id: 'IA',
-                        label: `IA (${FEATURED_COURSES.filter((c) => c.track === 'IA').length})`,
-                      },
-                      {
-                        id: 'Blockchain y Tokenización',
-                        label: `Blockchain y Tokenización (${FEATURED_COURSES.filter((c) => c.track === 'Blockchain y Tokenización').length})`,
-                      },
-                      {
-                        id: 'Ley 7018 (EDI)',
-                        label: `Ley 7018 — EDI (${FEATURED_COURSES.filter((c) => c.track === 'Ley 7018 (EDI)').length})`,
-                      },
-                    ] as const
-                  ).map((tab) => {
-                    const active = selectedTrack === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setSelectedTrack(tab.id)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                          active
-                            ? 'bg-cobalt-600 text-white'
-                            : 'border border-slate-800 bg-surface text-slate-300 hover:bg-slate-800 hover:text-slate-100'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="grid grid-cols-1 gap-5">
-                  {filteredCourses.map((course) => {
-                    const isOwned = receipt?.courseId === course.id;
-                    const usdcEquivalent = convertArsToUsdc(course.priceArs, bnaRate.sell);
-                    return (
-                      <article
-                        key={course.id}
-                        className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-4">
-                          <div className="max-w-xl">
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                              <span className="rounded-md bg-blue-500/15 px-2 py-0.5 font-semibold text-blue-300 ring-1 ring-blue-400/20">
-                                {course.track}
-                              </span>
-                              <span className="rounded-md bg-slate-800 px-2 py-0.5 font-medium text-slate-300">
-                                Nivel {course.level}
-                              </span>
-                              <span className="text-slate-400">
-                                {course.durationHours} hs · {course.modules.length} módulos prácticos
-                              </span>
-                            </div>
-                            <h3 className="mt-2 text-xl font-semibold text-slate-50">
-                              {course.title}
-                            </h3>
-                            <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                              {course.subtitle}
-                            </p>
-                          </div>
-
-                          <div className="rounded-xl border border-slate-700/80 bg-canvas px-4 py-3 text-right">
-                            <span className="block text-2xl font-bold text-slate-50">
-                              {formatArs(course.priceArs)}
-                            </span>
-                            <span className="block text-xs font-medium text-verify-400">
-                              ≈ {formatUsdc(usdcEquivalent)} USDC (Stellar)
-                            </span>
-                            <span className="mt-0.5 block text-[10px] text-slate-400">
-                              Ref. BNA Oficial Venta
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="mt-5 rounded-xl border border-slate-800/90 bg-canvas/70 p-4">
-                          <p className="text-xs font-semibold text-slate-300">
-                            Incluye pack de estudio y credencial verificable:
-                          </p>
-                          <ul className="mt-2 space-y-1.5 text-sm text-slate-300">
-                            {course.studyPackItems.map((item) => (
-                              <li key={item} className="flex items-start gap-2">
-                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-verify-400" />
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                          <span className="text-xs text-slate-400">
-                            Credencial:{' '}
-                            <strong className="text-slate-200">{course.credentialTitle}</strong>
-                          </span>
-
-                          {isOwned ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedCourseId(course.id);
-                                setRoute('course');
-                              }}
-                              className="inline-flex items-center gap-2 rounded-lg bg-verify-600 px-4 py-2 text-sm font-semibold text-white hover:bg-verify-500"
-                            >
-                              <BookOpen className="h-4 w-4" />
-                              Ir a mi curso
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={checkingOut}
-                              onClick={() => void handleCheckout(course.id)}
-                              className="inline-flex items-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cobalt-500 disabled:opacity-60"
-                            >
-                              <ShoppingBag className="h-4 w-4" />
-                              {checkingOut && selectedCourseId === course.id
-                                ? 'Procesando con Pollar…'
-                                : session
-                                  ? 'Adquirir con Pollar'
-                                  : 'Conectar Pollar y adquirir'}
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  {filteredCourses.map((course) => (
+                    <CourseCard
+                      key={course.id}
+                      course={course}
+                      bnaSellRate={bnaRate.sell}
+                      isOwned={receipt?.courseId === course.id}
+                      isCheckingOut={checkingOut && selectedCourseId === course.id}
+                      isAuthenticated={Boolean(session)}
+                      onCheckout={(courseId) => void handleCheckout(courseId)}
+                      onOpenCourse={(courseId) => {
+                        setSelectedCourseId(courseId);
+                        setRoute('course');
+                      }}
+                    />
+                  ))}
                 </div>
               </section>
             </>
@@ -829,12 +813,12 @@ export default function App() {
           {route === 'credential' && (
             <section className="space-y-5">
               <div className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
-                <h1 className="text-2xl font-bold text-slate-50">
-                  Credencial Verificable en Stellar
+                <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
+                  Credencial Verificable
                 </h1>
-                <p className="mt-1.5 text-sm text-slate-300">
-                  Reemplazá los certificados PDF locales por una credencial verificable asociada a
-                  tu billetera Pollar en la red Stellar, con enlace público y código QR.
+                <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+                  Respaldo oficial en Stellar con enlace público y código QR para tu CV o
+                  institución.
                 </p>
 
                 {!credential ? (
@@ -859,6 +843,12 @@ export default function App() {
                         </p>
                       </div>
                     </div>
+
+                    <EducatorPhotoUploader
+                      educatorName={session?.fullName ?? 'Docente MagistraPass'}
+                      photoUrl={educatorPhotoUrl}
+                      onChange={handleEducatorPhotoChange}
+                    />
 
                     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-canvas/70 p-5">
                       <div>
@@ -910,6 +900,7 @@ export default function App() {
                     <CredentialPassCard
                       credential={credential}
                       onOpenPublicVerify={() => setRoute('verify')}
+                      onPhotoChange={handleEducatorPhotoChange}
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
@@ -944,12 +935,11 @@ export default function App() {
             <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-50">
-                    Toolkit Docente Desbloqueable
+                  <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
+                    Toolkit Docente
                   </h1>
-                  <p className="mt-1 text-sm text-slate-300">
-                    Utilidad post-checkout: la misma billetera Stellar de Pollar que usaste al
-                    comprar el curso habilita tus recursos prácticos de aula.
+                  <p className="mt-1 max-w-xl text-sm text-slate-300">
+                    Rúbricas, secuencias didácticas y prompts listos para llevar mañana a tu aula.
                   </p>
                 </div>
                 <span
@@ -1002,49 +992,77 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="mt-6 space-y-4">
-                  {CLASSROOM_TOOLKIT_RESOURCES.map((resource) => (
-                    <article
-                      key={resource.id}
-                      className="rounded-xl border border-slate-800 bg-surfaceAlt/60 p-5"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <span className="rounded-md bg-blue-500/15 px-2 py-0.5 text-xs font-semibold text-blue-300 ring-1 ring-blue-400/20">
-                            {resource.category}
-                          </span>
-                          <h3 className="mt-1.5 text-base font-semibold text-slate-100">
-                            {resource.title}
-                          </h3>
-                          <p className="mt-1 text-xs text-slate-400">
-                            {resource.description} · Ahorro estimado: {resource.estimatedTimeSaved}
-                          </p>
+                <div className="mt-6 space-y-3">
+                  {CLASSROOM_TOOLKIT_RESOURCES.map((resource) => {
+                    const isExpanded = expandedToolkitIds.includes(resource.id);
+                    return (
+                      <article
+                        key={resource.id}
+                        className="rounded-xl border border-slate-800 bg-surfaceAlt/60 p-5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="max-w-2xl">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-blue-500/15 px-2 py-0.5 text-xs font-semibold text-blue-300 ring-1 ring-blue-400/20">
+                                {resource.category}
+                              </span>
+                              <span className="text-xs text-slate-400">
+                                Ahorro: {resource.estimatedTimeSaved}
+                              </span>
+                            </div>
+                            <h3 className="mt-1.5 text-base font-semibold text-slate-100">
+                              {resource.title}
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-400">{resource.description}</p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleToolkitPreview(resource.id)}
+                              aria-expanded={isExpanded}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-canvas px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  Ocultar
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                </>
+                              ) : (
+                                <>
+                                  Ver plantilla
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyToolkit(resource.id, resource.content)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cobalt-500"
+                            >
+                              {copiedToolkitId === resource.id ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-200" />
+                                  Copiado
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3.5 w-3.5" />
+                                  Copiar
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => void handleCopyToolkit(resource.id, resource.content)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-canvas px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
-                        >
-                          {copiedToolkitId === resource.id ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 text-verify-400" />
-                              Copiado
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" />
-                              Copiar recurso
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-canvas p-4 font-sans text-xs leading-relaxed text-slate-300">
-                        {resource.content}
-                      </pre>
-                    </article>
-                  ))}
+                        {isExpanded && (
+                          <pre className="mt-4 overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-canvas p-4 font-sans text-xs leading-relaxed text-slate-300">
+                            {resource.content}
+                          </pre>
+                        )}
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -1057,14 +1075,14 @@ export default function App() {
                 <div>
                   <div className="flex items-center gap-2.5">
                     <Landmark className="h-5 w-5 text-amber-300" />
-                    <h1 className="text-2xl font-bold text-slate-50">
+                    <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
                       Pase Cultural Docente
                     </h1>
                   </div>
-                  <p className="mt-1.5 text-sm text-slate-300">
-                    Tu misma credencial verificable en Stellar habilita un pase QR sin integraciones
-                    para validar tu condición de docente activo en alianzas culturales como{' '}
-                    <strong className="font-semibold text-slate-100">Casa de la Cultura</strong>.
+                  <p className="mt-1.5 max-w-xl text-sm text-slate-300">
+                    Validá tu condición de docente activo con un QR en{' '}
+                    <strong className="font-semibold text-slate-100">Casa de la Cultura</strong> y
+                    espacios aliados.
                   </p>
                 </div>
                 <span
@@ -1158,6 +1176,19 @@ export default function App() {
             </section>
           )}
 
+          {/* ROUTE 7: ORGANIZER PANEL (ONLY FOR ORGANIZADOR ROLE) */}
+          {route === 'organizer' && session?.role === 'organizador' && (
+            <OrganizerPanel
+              session={session}
+              cohorts={organizerCohorts}
+              onCreateCohort={handleCreateOrganizerCohort}
+              onOpenGateVerify={() => {
+                setIsCulturalVerifyContext(true);
+                setRoute('verify');
+              }}
+            />
+          )}
+
           {/* ROUTE 6: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
           {route === 'verify' && (
             <section className="space-y-5 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
@@ -1179,14 +1210,13 @@ export default function App() {
               <div>
                 <div className="flex items-center gap-2.5">
                   <QrCode className="h-5 w-5 text-verify-400" />
-                  <h1 className="text-2xl font-bold text-slate-50">
-                    Verificación Pública en Vivo (Stellar Horizon Testnet)
+                  <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
+                    Verificación Pública
                   </h1>
                 </div>
-                <p className="mt-1.5 text-sm text-slate-300">
-                  Cualquier institución educativa o alianza cultural (como futuros pases de{' '}
-                  <em>Casa de la Cultura</em>) puede validar una credencial MagistraPass consultando
-                  directamente la red Stellar sin integraciones ni cuentas previas.
+                <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+                  Validá cualquier credencial MagistraPass en vivo contra Stellar Horizon, sin
+                  cuentas ni integraciones previas.
                 </p>
               </div>
 
@@ -1293,17 +1323,45 @@ export default function App() {
             </section>
           )}
         </div>
-
-        {/* Right Rail: Context-Aware AI Teaching Assistant */}
-        <div className="lg:sticky lg:top-20">
-          <AIAssistantPanel context={aiContext} onNavigate={setRoute} />
-        </div>
       </main>
+
+      {/* Floating Context-Aware AI Teaching Assistant */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+        {assistantOpen && (
+          <div className="w-[min(380px,calc(100vw-2.5rem))]">
+            <AIAssistantPanel
+              context={aiContext}
+              onNavigate={(target) => {
+                setRoute(target);
+                setAssistantOpen(false);
+              }}
+              onClose={() => setAssistantOpen(false)}
+            />
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setAssistantOpen((prev) => !prev)}
+          aria-expanded={assistantOpen}
+          className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-cobalt-600 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-black/40 transition hover:bg-cobalt-500"
+        >
+          <Bot className="h-4 w-4" />
+          <span>{assistantOpen ? 'Ocultar Asistente IA' : 'Asistente IA'}</span>
+        </button>
+      </div>
 
       <PollarAuthModal
         open={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onAuthenticated={(newSession) => setSession(newSession)}
+      />
+
+      <PollarRoleOnboardingModal
+        open={roleOnboardingOpen && Boolean(session)}
+        stellarPublicKey={session?.stellarPublicKey ?? ''}
+        initialName={session?.fullName}
+        onComplete={handleCompleteRoleOnboarding}
       />
 
       <UserGuideModal

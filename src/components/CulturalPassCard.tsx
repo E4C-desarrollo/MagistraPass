@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Copy, Landmark, Printer, ShieldCheck } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { getEducatorInitials, isSafeEducatorPhotoDataUrl } from '../services/educatorPhoto';
 import { shortenStellarAddress } from '../services/pollar';
 import type { CulturalPassSummary } from '../types/magistrapass';
 
@@ -11,6 +12,10 @@ interface CulturalPassCardProps {
 
 export function CulturalPassCard({ pass, onOpenPublicVerify }: CulturalPassCardProps) {
   const [copied, setCopied] = useState(false);
+  const safePhoto = isSafeEducatorPhotoDataUrl(pass.educatorPhotoUrl)
+    ? pass.educatorPhotoUrl
+    : null;
+  const initials = getEducatorInitials(pass.educatorName);
 
   async function handleCopyVerificationUrl() {
     try {
@@ -33,12 +38,30 @@ export function CulturalPassCard({ pass, onOpenPublicVerify }: CulturalPassCardP
           <span className="font-mono text-xs text-slate-300">{pass.passCode}</span>
         </div>
 
-        <p className="mt-4 font-serif text-2xl font-medium leading-snug text-slate-50">
-          {pass.educatorName}
-        </p>
-        <p className="mt-1 text-sm text-slate-300">
-          Docente activo acreditado · <strong className="font-medium text-white">{pass.educatorSpecialty}</strong>
-        </p>
+        <div className="mt-4 flex items-center gap-4">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-amber-300/40 bg-surfaceAlt shadow-lg sm:h-16 sm:w-16">
+            {safePhoto ? (
+              <img
+                src={safePhoto}
+                alt={`Foto docente de ${pass.educatorName}`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-amber-400/15 font-serif text-lg font-semibold text-amber-200">
+                {initials}
+              </div>
+            )}
+          </div>
+          <div>
+            <p className="font-serif text-2xl font-medium leading-snug text-slate-50">
+              {pass.educatorName}
+            </p>
+            <p className="mt-0.5 text-sm text-slate-300">
+              Docente activo acreditado ·{' '}
+              <strong className="font-medium text-white">{pass.educatorSpecialty}</strong>
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">

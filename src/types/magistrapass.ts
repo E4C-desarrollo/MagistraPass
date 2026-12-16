@@ -1,4 +1,13 @@
-export type AppRoute = 'marketplace' | 'course' | 'credential' | 'toolkit' | 'cultural-pass' | 'verify';
+export type AppRoute =
+  | 'marketplace'
+  | 'course'
+  | 'credential'
+  | 'toolkit'
+  | 'cultural-pass'
+  | 'verify'
+  | 'organizer';
+
+export type UserRole = 'organizador' | 'asistente';
 
 export interface EducatorSession {
   educatorId: string;
@@ -6,6 +15,8 @@ export interface EducatorSession {
   email: string;
   institution: string;
   specialty: string;
+  /** Role chosen once during first-time Pollar onboarding ('organizador' | 'asistente'). */
+  role?: UserRole;
   /** Public Stellar account (G...) managed exclusively by Pollar. Never store secret seeds. */
   stellarPublicKey: string;
   authProvider: 'pollar-google' | 'pollar-email';
@@ -57,6 +68,7 @@ export interface StellarCredential {
   credentialTitle: string;
   educatorName: string;
   educatorSpecialty: string;
+  educatorPhotoUrl?: string;
   stellarPublicKey: string;
   issuerPublicKey?: string;
   credentialDigest?: string;
@@ -124,6 +136,7 @@ export interface CulturalPassSummary {
   eligible: boolean;
   educatorName: string;
   educatorSpecialty: string;
+  educatorPhotoUrl?: string;
   stellarPublicKey: string;
   credentialTitle: string;
   transactionHash: string;
@@ -143,6 +156,17 @@ export interface AIWorkflowContext {
   totalModulesCount: number;
   credentialIssued: boolean;
   toolkitUnlocked: boolean;
+}
+
+export interface OrganizerCohort {
+  id: string;
+  title: string;
+  track: CourseTrack;
+  dateLabel: string;
+  location: string;
+  capacity: number;
+  enrolledEducators: number;
+  createdBy: string;
 }
 
 export interface AIMessage {

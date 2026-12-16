@@ -140,6 +140,7 @@ export function buildCulturalPass(
     eligible: true,
     educatorName: credential.educatorName,
     educatorSpecialty: credential.educatorSpecialty,
+    ...(credential.educatorPhotoUrl ? { educatorPhotoUrl: credential.educatorPhotoUrl } : {}),
     stellarPublicKey: credential.stellarPublicKey,
     credentialTitle: credential.credentialTitle,
     transactionHash: credential.transactionHash,
