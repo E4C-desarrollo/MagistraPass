@@ -183,6 +183,7 @@ flowchart TD
 - **V0.29** — Presentación comercial del producto en `README.md`: estandarización de nombres deterministas para las capturas en `docs/screenshots/`, incorporación del Recorrido Visual y Capturas de Pantalla (5 pantallas), guía de Instalación Local en 5 Minutos (documentando cero claves privadas en cliente/Supabase y alcance 100% docente) y diagrama Mermaid de arquitectura Stellar/Soroban.
 - **V0.30** — Traducción integral de `README.md` al español manteniendo todos los enlaces, hashes de verificación en Stellar Testnet, IDs de contratos Soroban y arquitectura técnica intactos.
 - **V0.31** — Refinamiento comercial de `README.md`: enfoque 100% docente orientado al lanzamiento del 20 de diciembre de 2026 y diagrama Mermaid vertical con tipografía ampliada (`18px`) para una lectura clara.
+- **V0.32** — Renovación integral de `MANUAL_DE_USUARIO.md` en lenguaje humano y accesible para cualquier docente sin formación técnica: recorrido visual con las 5 capturas, diagrama explicativo vertical con tipografía ampliada (`18px`), catálogo presencial/virtual, roles Asistente/Organizador, foto retrato opcional, Pase Cultural Docente y enfoque 100% docente alineado al lanzamiento del 20 de diciembre de 2026.
 
 ## Autoría, Licencia y Derechos de Autor
 - **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**

@@ -1,124 +1,185 @@
 # Manual de Usuario — MagistraPass
 
-Bienvenido/a a **MagistraPass**, tu plataforma de formación docente práctica con **certificados digitales verificables** y **herramientas listas para el aula**.
+Bienvenido/a a **MagistraPass**, la plataforma de formación práctica pensada **100% para docentes activos**, donde cada curso que completás se transforma en una **credencial digital permanente** y desbloquea **herramientas listas para usar en tu próxima clase**.
 
-> **¿Necesito saber de tecnología o blockchain para usar MagistraPass?**
-> **No.** Todo funciona con botones simples, como cualquier página web. No tenés que instalar programas raros ni anotar claves secretas en un papel.
+> **¿Necesito saber de programación, tecnología o criptomonedas para usar MagistraPass?**
+> **Para nada.** Todo funciona con botones claros, como cualquier página web o tienda online. No tenés que instalar programas raros ni anotar claves secretas en un papel.
 
 ---
 
 ## ¿Qué problema resuelve MagistraPass?
 
-Muchas veces hacés un curso, descargás un certificado en PDF y lo guardás en tu computadora. Si se rompe la compu, cambiás de celular o una institución necesita comprobar que ese certificado es real, el archivo PDF se pierde o es difícil de validar.
+Muchas veces invertís tiempo y dinero en un curso, descargás un certificado en PDF y lo guardás en tu computadora o celular. Si el equipo se rompe, lo cambiás o una escuela, universidad o institución necesita comprobar que ese certificado es verdadero, el archivo PDF se pierde o cuesta validarlo — y después de pagar no te queda ninguna herramienta práctica adicional.
 
-Con **MagistraPass**:
-1. Hacés cursos prácticos pensados para aplicar en tu próxima clase.
-2. Al terminar, recibís una **credencial digital permanente** con un **código QR** y un **enlace público** que cualquiera puede verificar en segundos.
-3. Esa misma credencial **desbloquea automáticamente tu Toolkit Docente** (rúbricas, plantillas de clase y guías de IA listas para copiar y usar).
+Con **MagistraPass** (lanzamiento comercial el **domingo 20 de diciembre de 2026**):
+1. **Aprendés cosas aplicables hoy mismo:** cursos cortos y prácticos diseñados para tu trabajo docente real.
+2. **Tu certificado no se pierde nunca:** al terminar, recibís una **credencial digital oficial** con un **código QR** y un **enlace público** que cualquier persona o institución puede comprobar en segundos.
+3. **Desbloqueás materiales listos para el aula:** esa misma credencial habilita automáticamente tu **Toolkit Docente** (rúbricas, secuencias didácticas y guías de Inteligencia Artificial listas para copiar y adaptar).
+4. **Siempre tenés acompañamiento:** un **Asistente Docente IA** integrado te acompaña en cada pantalla para resolver dudas y ayudarte a bajar cada tema a tu materia.
 
 ---
 
-## Paso a paso: cómo usar MagistraPass
+## ¿Cómo funciona todo por detrás? (Explicado en simple)
 
-Abrí la plataforma en: **[https://magistrapass.vercel.app](https://magistrapass.vercel.app)**
+No hace falta entender aspectos técnicos para usar la plataforma, pero si te da curiosidad saber cómo cuidamos tu cuenta y tus certificados, este mapa lo resume en un vistazo:
 
-### Paso 1 — Ingresá a tu cuenta docente (con Pollar)
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+    Docente["Vos en MagistraPass\nmagistrapass.vercel.app"]
+    Acceso["Acceso y Pagos Seguros (Pollar)\nEntrás con tu correo o Google\nSin contraseñas difíciles ni claves secretas"]
+    Progreso["Tu Avance Guardado\nMódulos completados, notas y materiales\nSiempre disponibles aunque cambies de equipo"]
+    Certificado["Registro Digital Permanente (Stellar)\nGuarda la prueba oficial de tu credencial\npara que nunca se pierda ni pueda adulterarse"]
+    QR["Verificación Pública con QR\nCualquier escuela o institución comprueba\ntu certificado en 5 segundos sin registrarse"]
+
+    Docente <-->|"Ingreso y compra"| Acceso
+    Docente <-->|"Guardado automático"| Progreso
+    Docente -->|"Emisión de credencial"| Certificado
+    Certificado <-->|"Consulta oficial en vivo"| QR
+    Docente -->|"Compartís tu QR o enlace"| QR
+```
+
+---
+
+## Recorrido paso a paso (con pantallas reales)
+
+Ingresá a la plataforma desde cualquier navegador en: **[https://magistrapass.vercel.app](https://magistrapass.vercel.app)**
+
+### Paso 1 — Entrá con tu cuenta docente y elegí tu perfil
 1. Tocá el botón azul **"Ingresar con Pollar"** arriba a la derecha.
-2. Elegí ingresar con tu **correo electrónico** o con **Google**.
-3. ¡Listo! Pollar crea automáticamente tu cuenta digital segura (sin pedirte contraseñas difíciles ni "frases semilla").
-
-*Tip: MagistraPass es una plataforma **exclusiva para docentes activos**. Nunca te pediremos datos de tus estudiantes.*
+2. Elegí ingresar con tu **correo electrónico** o con tu cuenta de **Google**.
+3. La primera vez que ingreses, la plataforma te va a preguntar cómo querés usarla:
+   - **Asistente (Docente):** si venís a realizar cursos, obtener tus credenciales y usar tu Toolkit de aula.
+   - **Organizador:** si además coordinás talleres, cohortes docentes o validás accesos presenciales en recepción (habilita el **Panel Organizador**).
+4. Tu elección queda recordada para tus próximos ingresos. Cuando quieras cerrar sesión, solo tenés que tocar el botón **"Salir"** arriba a la derecha.
 
 ---
 
 ### Paso 2 — Elegí y adquirí tu curso (Catálogo y Checkout)
-1. En la pantalla principal (**Catálogo y Checkout**), podés filtrar por ruta temática (**IA**, **Blockchain y Tokenización** o **Ley 7018 — EDI**) y ver cada curso con su precio en **Pesos Argentinos (ARS)** y la equivalencia en vivo en **USDC (Stellar)** según la cotización oficial del **Banco de la Nación Argentina (BNA)**:
-   - **Ruta Inteligencia Artificial (IA):** IA Inicial (`$ 5.000 ARS`), IA Intermedio (`$ 15.000 ARS`) e IA Avanzado (`$ 25.000 ARS`).
-   - **Ruta Blockchain y Tokenización:** Inicial (`$ 5.000 ARS`), Intermedio (`$ 15.000 ARS`) y Avanzado (`$ 25.000 ARS`).
-   - **Ruta Ley 7018 — Educación Digital Integral (EDI, CABA):** Curso Integral para Docentes (`$ 20.000 ARS`), organizado en 4 módulos alineados con la Ley 7018 (sancionada el 5/11/2026):
-     - *Módulo 1 (Arts. 1–4):* Objeto, finalidad y principios de la EDI (ciudadanía digital crítica, bienestar digital, prevención de violencia digital y protección de datos).
-     - *Módulo 2 (Arts. 5–7):* Criterios y gobernanza de IA en educación (privacidad, transparencia, pertinencia pedagógica, centralidad docente y evaluación de riesgos).
-     - *Módulo 3 (Arts. 8–13 y Cláusulas Transitorias):* Implementación institucional, formación docente, materiales didácticos y roles del Referente / Facilitador Pedagógico Digital (FPD).
-     - *Módulo 4 (Arts. 14–29):* Prevención (grooming, ciberacoso, apuestas online), comunidad educativa y lineamientos del Ministerio de Educación como Autoridad de Aplicación.
-2. Elegí el curso que más te sirva y tocá **"Adquirir con Pollar"**.
-3. En segundos se confirma tu acceso y la plataforma te lleva directamente a tus módulos.
 
-*Tip: Tu avance, notas personales, credencial y Toolkit se guardan automáticamente para que no pierdas nada si recargás la página. Además, arriba a la derecha siempre tenés el botón **"Guía"** para abrir esta ayuda rápida desde cualquier pantalla.*
+En la pantalla principal (**Catálogo y Checkout**) vas a encontrar los cursos organizados en **Cursos Presenciales** (talleres con sede y acreditación con QR) y **Cursos Virtuales** (100% online a tu ritmo). También podés filtrar por tema:
+
+- **Trayecto Inteligencia Artificial (IA):**
+  - **IA Inicial:** `$ 5.000 ARS`
+  - **IA Intermedio:** `$ 15.000 ARS`
+  - **IA Avanzado:** `$ 25.000 ARS`
+- **Trayecto Blockchain y Tokenización:**
+  - **Inicial:** `$ 5.000 ARS`
+  - **Intermedio:** `$ 15.000 ARS`
+  - **Avanzado:** `$ 25.000 ARS`
+- **Trayecto Ley 7018 — Educación Digital Integral (EDI, CABA):**
+  - **Curso Integral para Docentes:** `$ 20.000 ARS` (4 módulos claros sobre ciudadanía digital, criterios de IA en el aula, implementación institucional, roles FPD/RPD y prevención).
+
+Todos los precios están expresados en **Pesos Argentinos (ARS)** y muestran automáticamente su referencia actualizada según la cotización oficial del **Banco de la Nación Argentina (BNA)**.
+
+![Catálogo y Checkout de MagistraPass](./docs/screenshots/01-catalogo-checkout.png)
+
+1. Tocá **"Ver qué incluye"** en cualquier curso para conocer sus módulos y materiales.
+2. Tocá **"Adquirir con Pollar"** para confirmar tu inscripción en segundos.
+3. Si elegiste un **Curso Presencial**, además vas a recibir un **Ticket QR de recepción de un solo uso** (imprimible o desde el celular) para acreditar tu ingreso en la sede sin demoras.
+
+*Consejo: arriba a la derecha siempre tenés el botón **"Guía"** para abrir esta ayuda rápida desde cualquier pantalla, sin perder lo que estabas haciendo.*
 
 ---
 
 ### Paso 3 — Cursá a tu ritmo (Mi Curso)
-1. En la pestaña **"Mi Curso"** vas a ver cada módulo con:
-   - Un resumen claro de lo que vas a aprender.
-   - Una idea concreta de **cómo aplicarlo en tu próxima clase**.
-   - Un recuadro para escribir tu **nota docente personal** (solo la ves vos, sirve como borrador para tu planificación).
-2. A medida que terminés cada módulo, tocá el botón **"Marcar como completado"**.
-3. Vas a ver avanzar la barra de progreso arriba. Cuando completes todos los módulos, se habilita el botón verde **"Ir a Credencial Stellar"**.
+
+Al confirmar tu inscripción se habilita la pestaña **"Mi Curso"**. Allí vas a ver tus módulos ordenados de forma clara:
+- Un resumen directo de lo que vas a aprender.
+- Una propuesta concreta de **cómo llevarlo a tu próxima clase**.
+- Un espacio para guardar tus **notas personales de planificación**.
+
+![Mi Curso — Reproductor y progreso docente](./docs/screenshots/02-mi-curso.png)
+
+1. A medida que terminés cada módulo, tocá **"Marcar como completado"**.
+2. Tu progreso se guarda automáticamente, así que podés cerrar la página y retomar cuando quieras.
+3. Cuando completes todos los módulos, la plataforma te avisa que ya podés emitir tu credencial.
 
 ---
 
-### Paso 4 — Reclamá tu Credencial Verificable (con código QR)
-1. Entrá a la pestaña **"Credencial Stellar"**.
-2. Tocá el botón **"Reclamar credencial en Stellar"**.
-3. Esperá unos segundos mientras se registra tu comprobante digital permanente.
-4. Vas a ver tu **Tarjeta de Credencial Docente** con:
-   - Tu nombre, especialidad y el título del curso.
+### Paso 4 — Reclamá tu Credencial Verificable (con foto opcional y código QR)
+
+En la pestaña **"Credencial Stellar"** vas a ver una lista simple de 3 pasos (**Billetera Pollar**, **Checkout del curso** y **Módulos completos**).
+
+![Credencial Verificable en Stellar](./docs/screenshots/03-credencial-stellar.png)
+
+1. Si querés personalizar tu credencial, podés subir una **foto retrato opcional** (JPG, PNG o WebP; se recorta automáticamente de forma prolija).
+2. Tocá el botón **"Reclamar credencial en Stellar"** y esperá unos segundos.
+3. Vas a recibir tu **Credencial Docente Digital** con:
+   - Tu nombre, foto (si la cargaste) y el título del curso.
    - Un **código QR** listo para escanear desde cualquier celular.
-   - El botón **"Copiar enlace verificable"** para pegar en tu CV, LinkedIn o enviar por correo.
-   - El enlace **"Ver en Stellar Expert"**, donde cualquiera puede ver el registro público oficial.
+   - El botón **"Copiar enlace verificable"** para sumar a tu currículum, LinkedIn o enviar por correo.
+   - Un enlace directo para ver el registro público oficial en internet.
 
 ---
 
 ### Paso 5 — Usá tu Toolkit Docente desbloqueado
-Apenas se emite tu credencial, se abre automáticamente la pestaña **"Toolkit Docente"**. Ahí encontrás materiales prácticos listos para llevar al aula:
-- **Rúbrica Analítica de 4 niveles** (para evaluar de forma clara y rápida).
-- **Plantilla de Secuencia Didáctica de 80 minutos** (organizada paso a paso).
-- **Workflow de Prompts de IA** (instrucciones listas para preparar casos prácticos, adaptar lecturas y redactar devoluciones).
 
-Solo tenés que tocar **"Copiar recurso"** y pegarlo en tu documento de Word, Google Docs o planificación.
+Apenas se emite tu credencial, se desbloquea automáticamente la pestaña **"Toolkit Docente"** con recursos prácticos listos para usar hoy mismo:
+- **Rúbrica Analítica de 4 niveles:** para evaluar trabajos con criterios claros y ahorrar tiempo.
+- **Plantilla de Secuencia Didáctica de 80 minutos:** estructurada paso a paso para tu clase.
+- **Guía de Prompts de IA:** indicaciones listas para adaptar lecturas, crear actividades y redactar devoluciones.
 
----
+![Toolkit Docente Desbloqueable](./docs/screenshots/04-toolkit-docente.png)
 
-### Paso 6 — Usá el Asistente Docente IA (siempre a mano)
-En el panel derecho de la pantalla siempre tenés al **Asistente Docente IA**:
-- Sabe en qué pantalla estás y cuántos módulos completaste.
-- Podés tocar cualquiera de las **preguntas rápidas** sugeridas o escribirle tu propia duda (por ejemplo: *"¿Cómo adapto esta actividad a mi materia?"* o *"¿Qué tengo que tocar ahora?"*).
-- Te responde en lenguaje claro y, cuando hace falta, te muestra un botón directo para llevarte al siguiente paso.
+Solo tenés que tocar **"Copiar recurso"** y pegarlo en Word, Google Docs o tu carpeta de planificación.
 
 ---
 
-### Paso 7 — ¿Cómo verifica mi credencial otra persona o institución?
-Cualquier persona (un directivo, una universidad o una institución cultural) puede comprobar que tu credencial es auténtica en 5 segundos:
-- **Opción A:** Escanear tu **código QR** con la cámara del celular.
-- **Opción B:** Abrir el **enlace verificable** que le compartiste.
-- **Opción C:** Entrar a la pestaña **"Verificar QR"** en MagistraPass, pegar el código de transacción y tocar **"Verificar en Stellar"**.
+### Paso 6 — Verificación Pública en Vivo y Pase Cultural Docente
 
-La plataforma consulta el registro público en vivo y muestra la fecha confirmada y los datos de validez, sin que esa persona tenga que registrarse ni pagar nada.
+Cualquier escuela, directivo, universidad o institución cultural (como futuras alianzas con *Casa de la Cultura* a través del **Pase Cultural Docente**) puede comprobar en 5 segundos que tu credencial es real y está vigente:
+
+- **Escaneando tu código QR** con la cámara de cualquier celular.
+- **Abriendo el enlace verificable** que le compartiste.
+- **Ingresando a la pestaña "Verificar QR"** en MagistraPass y pegando el código de tu credencial.
+
+![Verificación Pública en Vivo en Stellar Horizon Testnet](./docs/screenshots/05-verificacion-qr.png)
+
+La plataforma consulta el registro público oficial en tiempo real y confirma la fecha y validez del certificado, **sin que la institución tenga que crear una cuenta ni pagar nada**.
+
+---
+
+### Paso 7 — Apoyate en el Asistente Docente IA (siempre disponible)
+
+En todas las pantallas tenés disponible al **Asistente Docente IA**:
+- Reconoce en qué paso estás (catálogo, curso, credencial o toolkit) para responderte con precisión.
+- Podés tocar las preguntas sugeridas o escribir tu propia consulta en lenguaje cotidiano, por ejemplo: *"¿Cómo adapto esta actividad para mi materia?"* o *"¿Cuál es el siguiente paso?"*.
+
+---
+
+## Lo que viene en MagistraPass (Hoja de Ruta)
+
+- **Fase 1 (Lanzamiento — 20 de diciembre de 2026):** Catálogo de cursos presenciales y virtuales con acceso y pago vía Pollar, asistente docente IA contextual, credenciales digitales verificables con QR y desbloqueo automático del Toolkit Docente.
+- **Alianzas Culturales:** Expansión del **Pase Cultural Docente** con espacios culturales (como *Casa de la Cultura*) mediante verificación instantánea con el mismo código QR.
+- **Formación Avanzada y Herramientas Financieras:** Incorporación de contenidos avanzados sobre economía digital, tokenización y nuevas soluciones de ahorro y tesorería para docentes.
 
 ---
 
 ## Preguntas Frecuentes
 
-**¿Qué pasa si se rompe mi computadora o cambio de celular?**
-Tu credencial y tu cuenta no se pierden porque no dependen de un archivo PDF guardado en tu disco. Al volver a ingresar con Pollar o abrir tu enlace público, sigue intacta.
+**¿Qué pasa si se rompe mi computadora o cambio de celular?**  
+No perdés nada. Como tu credencial y tu avance no dependen de un archivo PDF guardado en tu equipo, al volver a entrar con tu correo o Google todo sigue exactamente donde lo dejaste.
 
-**¿Se guardan datos de mis estudiantes?**
-No. MagistraPass es exclusivamente para docentes activos. Nunca cargues datos personales de alumnos en tus notas.
+**¿Tengo que recordar contraseñas raras o claves secretas?**  
+No. Tu acceso funciona con tu correo electrónico o cuenta de Google a través de Pollar. MagistraPass nunca te pide ni guarda claves privadas.
 
-**¿Tengo que pagar algo extra para verificar un QR?**
-No. La verificación pública mediante QR o enlace es gratuita y abierta para cualquier institución.
+**¿Tiene algún costo verificar un código QR?**  
+No. Cualquier institución o persona puede verificar una credencial de forma gratuita, abierta e inmediata.
+
+**¿Puedo usar MagistraPass si soy coordinador o directivo que organiza capacitaciones?**  
+Sí. Al ingresar por primera vez elegí el rol **Organizador** para habilitar el **Panel Organizador**, crear grupos docentes, generar enlaces verificables y validar tickets QR en recepción con un solo clic.
 
 ---
 
-## Respaldo Público en Stellar Testnet (Misión 02 y Contrato Soroban)
+## Comprobantes Públicos de Referencia
 
-Cada credencial emitida y cada desbloqueo de Toolkit en pruebas de **Stellar Testnet** queda registrado públicamente y puede inspeccionarse en **Stellar Expert**:
-- **Transacción de credencial en Stellar Horizon Testnet (Misión 02):** `https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5`
-- **Contrato inteligente Soroban desplegado en Testnet:** `CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`
-  - **Despliegue del contrato:** `https://stellar.expert/explorer/testnet/tx/a1dddb4238a088e95555a4271e91489e4ffbf55d9c355e5c4f55bbc9a95a1405`
-  - **Emisión de credencial (`claim_educator_credential`):** `https://stellar.expert/explorer/testnet/tx/39d8611ef7b813baa3c244b471a3cf5d4278683a0a41013f8e7549e20562011c`
-  - **Desbloqueo del Toolkit Docente (`unlock_toolkit_pass`):** `https://stellar.expert/explorer/testnet/tx/1b4d0ff71e1967103729d3b53e13d730990dd7f9d4030d1f919e5bee8a7f34bc`
-- **Qué podés comprobar ahí:** la confirmación de cada transacción en la red de pruebas de Stellar, los eventos emitidos (`CredentialClaimed` y `ToolkitUnlocked`), la protección contra duplicados y la trazabilidad pública sin depender de un archivo PDF guardado en tu dispositivo.
+Para quienes deseen inspeccionar cómo se ve un registro público oficial en internet (sin necesidad de saber programación), estos enlaces muestran ejemplos reales de credenciales verificables y desbloqueos registrados públicamente:
+
+- **Ejemplo de credencial registrada públicamente:** [Ver comprobante en línea](https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5)
+- **Registro oficial de emisión de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/c234aef24b3e8c3998e62e351775490b0f784c00f2d59ad5d94f09c26c08fdbc)
+- **Registro oficial de desbloqueo de Toolkit:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa)
+- **Registro oficial de renovación de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/4853a056963271f65af43cd99bb72c12bc263f265fa768875ab46dcf4c2e0175)
 
 ---
 
