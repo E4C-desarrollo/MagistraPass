@@ -47,6 +47,90 @@ All courses are designed exclusively for active educators (zero student profiles
 - **Production URL:** [https://magistrapass.vercel.app](https://magistrapass.vercel.app)
 - **Manual de Usuario (Español):** [MANUAL_DE_USUARIO.md](MANUAL_DE_USUARIO.md)
 
+## Visual Walkthrough & Screenshots
+
+### 1. Catálogo y Checkout
+Marketplace exclusively for active educators featuring 7 practical courses across **IA** (3 levels), **Blockchain y Tokenización** (3 levels), and **Ley 7018 — EDI** (1 integral course), with **ARS** pricing, live **BNA Oficial Venta** USDC (Stellar) conversion, Pollar wallet sign-in/checkout, and the embedded context-aware AI Teaching Assistant.
+
+![Catálogo y Checkout de MagistraPass](./docs/screenshots/01-catalogo-checkout.png)
+
+### 2. Mi Curso
+Guided course player unlocked immediately after Pollar checkout, tracking module completion and syncing educator progress without collecting any student or minor PII.
+
+![Mi Curso — Reproductor y progreso docente](./docs/screenshots/02-mi-curso.png)
+
+### 3. Credencial Verificable en Stellar
+Three-step readiness flow (**Billetera Pollar**, **Checkout del curso**, **Módulos completos**) to claim a tamper-proof verifiable credential on **Stellar Testnet** bound to the educator's public wallet address, replacing static PDFs with a shareable verification link and QR code.
+
+![Credencial Verificable en Stellar](./docs/screenshots/03-credencial-stellar.png)
+
+### 4. Toolkit Docente Desbloqueable
+Post-checkout wallet utility: the same Pollar Stellar wallet used at checkout unlocks classroom-ready assets (4-level analytical rubric, 80-minute lesson sequence template, and AI prompt workflows) as soon as the credential is issued.
+
+![Toolkit Docente Desbloqueable](./docs/screenshots/04-toolkit-docente.png)
+
+### 5. Verificación Pública en Vivo
+Zero-integration public verification screen (`/?tx=<hash>`) that queries **Stellar Horizon Testnet** directly by transaction hash or QR scan, enabling schools and cultural alliances (such as *Casa de la Cultura*) to confirm credential authenticity with no account or custom integration required.
+
+![Verificación Pública en Vivo en Stellar Horizon Testnet](./docs/screenshots/05-verificacion-qr.png)
+
+## 5-Minute Local Setup
+
+### Prerequisites
+- **Node.js** 20+ and **npm**
+
+### Steps
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/E4C-desarrollo/MagistraPass.git
+   cd MagistraPass
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Configure environment variables from `.env.example`:**
+   ```bash
+   # macOS / Linux
+   cp .env.example .env
+
+   # Windows (PowerShell)
+   Copy-Item .env.example .env
+   ```
+   > **Security & Privacy Invariants:**
+   > - **Zero private keys or seed phrases** in Supabase or the frontend client — never prefix server secrets (`STELLAR_ISSUER_SECRET`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, Supabase service role keys) with `VITE_`. Authentication, payments, and wallet custody are delegated strictly to **Pollar**.
+   > - **Zero student or minor PII** — MagistraPass operates exclusively for active educators, and Supabase stores only educator metadata, course progress, toolkit entitlements, and public Stellar addresses / transaction hashes under Row-Level Security (RLS).
+4. **Start the local development server:**
+   ```bash
+   npm run dev
+   ```
+   Open the local URL printed by Vite (default `http://localhost:5173`).
+5. **Run the automated test suite and verify the production build:**
+   ```bash
+   npm test
+   npm run build
+   ```
+
+## Stellar & Soroban Connection Diagram
+
+```mermaid
+flowchart LR
+    UI["MagistraPass Web App\nhttps://magistrapass.vercel.app/"]
+    Pollar["Pollar SDK\nAuth, Payments & Embedded Wallet Custody\n(Zero private keys in app/DB)"]
+    API["Serverless API Routes\n/api/stellar/*, /api/rates/bna, /api/assistant"]
+    Soroban["Soroban Contract (Stellar Testnet)\nCDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2"]
+    RPC["Stellar Horizon & Soroban RPC\nLive Public Verification & QR Check"]
+    Supa["Supabase (RLS Enforced)\nMetadata, Progress & Public Hashes Only\n(Zero private keys, zero student data)"]
+
+    UI <-->|"Sign-in, checkout & active G... address"| Pollar
+    UI <-->|"Credential issue/revoke, BNA ARS/USDC rate, AI guide"| API
+    UI <-->|"Read/sync educator progress & entitlements"| Supa
+    API -->|"Submit/prepare on-chain txs"| Soroban
+    API <-->|"Query ledger & tx status"| RPC
+    Soroban <-->|"Persistent state & contract events"| RPC
+    UI -->|"Direct public tx/QR verification"| RPC
+```
+
 ## Stellar Testnet Proof (BAF Ship It — Mission 02)
 - **Network:** Stellar Testnet (`https://horizon-testnet.stellar.org`)
 - **Implementation:** On-chain credential issuance via `api/stellar/issue-credential.ts` (`manage_data` + `Memo.text`) and public verification against Stellar Horizon Testnet.
@@ -95,6 +179,7 @@ All courses are designed exclusively for active educators (zero student profiles
 - **V0.26** — Made session logout clearly visible in the header (`Salir` button with icon + label), wired Supabase `signOutSupabase()` alongside Pollar logout and local state reset (preserving the first-time role registry), and added a non-intrusive logout confirmation banner.
 - **V0.27** — Split the educator catalog into two distinct sections: **Cursos Presenciales** (in-person workshops with venue/QR accreditation) and **Cursos Virtuales** (100% online self-paced/guided courses), adding `modality` and `venueLabel` to `Course`, modality badges on `CourseCard`, and Vitest assertions.
 - **V0.28** — Added single-use venue reception QR check-in tickets generated upon Pollar payment for **Cursos Presenciales** (`src/services/checkInTicket.ts`, `src/components/VenueCheckInTicketCard.tsx`), with reception scan/redemption UI (`/?checkin=TKT-...&nonce=...`), permanent single-use invalidation blocking replay scans, printable ticket layout, and Vitest coverage (`src/__tests__/venue-checkin-qr.test.ts`).
+- **V0.29** — Completed BAF Ship It Mission 07 ("Armá la vidriera"): standardized deterministic screenshot filenames in `docs/screenshots/`, added the 5-screen Visual Walkthrough & Screenshots section, 5-Minute Local Setup guide (explicitly documenting zero private keys in client/Supabase and zero student/minor PII), and the Stellar & Soroban architecture Mermaid diagram to `README.md`.
 
 ## Authorship, License & Copyright
 - **Author & Copyright Holder:** **Elsa Miranda — CEO de MagistraPass**
