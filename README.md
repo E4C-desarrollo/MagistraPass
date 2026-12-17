@@ -1,12 +1,12 @@
 # MagistraPass
 
-**Marketplace educativo guiado por IA y plataforma de credenciales verificables construida sobre Stellar y Pollar.**
+**Plataforma de validación de cursos docentes por medio de blockchain en Stellar, que permite a los docentes acceder luego a un marketplace de herramientas didácticas.**
 
 ## El Problema
-Los docentes invierten tiempo y dinero en cursos y materiales de estudio que terminan en PDFs estáticos o certificados guardados localmente en un dispositivo. Si el dispositivo falla, se reemplaza o un tercero necesita verificar su autenticidad, el archivo pierde valor práctico y no deja ninguna utilidad posterior al pago.
+Los docentes invierten tiempo y dinero en capacitaciones que terminan en PDFs estáticos o certificados guardados localmente en un dispositivo. Si el equipo falla, se reemplaza o una institución necesita comprobar su autenticidad, el archivo pierde valor práctico y no ofrece ninguna utilidad posterior.
 
 ## La Solución
-MagistraPass permite a docentes activos iniciar sesión, adquirir cursos y materiales de estudio, y utilizar una única billetera activa de Stellar (gestionada sin fricción mediante **Pollar**) para reclamar credenciales on-chain a prueba de manipulaciones y desbloquear herramientas prácticas de aula — guiados paso a paso por un asistente de IA contextual.
+MagistraPass valida los cursos docentes mediante credenciales on-chain a prueba de manipulaciones en **Stellar** (con acceso y pagos gestionados sin fricción vía **Pollar**). Una vez validada su formación, el docente accede automáticamente a un **marketplace de herramientas didácticas** prácticas para el aula — acompañado paso a paso por un asistente de IA contextual.
 
 ## Qué Lanzamos el Domingo 20 de Diciembre (MVP — Fase 1)
 Para el **lanzamiento comercial del domingo 20 de diciembre de 2026**, presentamos una plataforma lista para operar de punta a punta con foco en monetización directa y valor inmediato para docentes activos:
@@ -114,22 +114,25 @@ Pantalla de verificación pública sin integraciones (`/?tx=<hash>`) que consult
 ## Diagrama de Conexión con Stellar y Soroban
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px', 'primaryColor': '#1e293b', 'primaryTextColor': '#f8fafc', 'primaryBorderColor': '#38bdf8', 'lineColor': '#38bdf8', 'edgeLabelBackground': '#0f172a', 'tertiaryColor': '#0f172a'}}}%%
 flowchart TD
     UI["MagistraPass Web App\nmagistrapass.vercel.app"]
     Pollar["Pollar SDK\nAcceso, Pagos y Billetera\n(Cero claves privadas en app/DB)"]
-    Supa["Supabase (RLS)\nMetadatos, Progreso y Hashes\n(Alcance 100% docente)"]
     API["API Serverless\n/api/stellar/* · /api/rates/bna · /api/assistant"]
-    Soroban["Contrato Soroban (Testnet)\nCDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2"]
+    Soroban["Validación en Blockchain Stellar (Soroban Testnet)\nCDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2"]
     RPC["Stellar Horizon y Soroban RPC\nVerificación Pública y QR"]
+    Supa["Supabase (RLS)\nProgreso, Validación y Acceso al Marketplace\n(Alcance 100% docente)"]
+    Market["Marketplace de Herramientas Didácticas\nRúbricas, Secuencias y Prompts de IA"]
 
-    UI <-->|"Login y checkout"| Pollar
-    UI <-->|"Progreso y toolkit"| Supa
-    UI <-->|"Emisión, BNA e IA"| API
-    API -->|"Tx on-chain"| Soroban
-    API <-->|"Estado de tx"| RPC
-    Soroban <-->|"Eventos y estado"| RPC
-    UI -->|"Verificación QR"| RPC
+    UI <-->|"1. Acceso y pago"| Pollar
+    UI <-->|"2. Progreso y permisos"| Supa
+    UI <-->|"3. Emisión, BNA e IA"| API
+    API -->|"4. Valida curso on-chain"| Soroban
+    Soroban <-->|"5. Registro y eventos"| RPC
+    Soroban -->|"6. Habilita acceso"| Market
+    UI -->|"7. Verificación pública QR"| RPC
+
+    linkStyle default stroke:#38bdf8,stroke-width:3px
 ```
 
 ## Prueba en Vivo en Stellar Testnet
@@ -184,6 +187,7 @@ flowchart TD
 - **V0.30** — Traducción integral de `README.md` al español manteniendo todos los enlaces, hashes de verificación en Stellar Testnet, IDs de contratos Soroban y arquitectura técnica intactos.
 - **V0.31** — Refinamiento comercial de `README.md`: enfoque 100% docente orientado al lanzamiento del 20 de diciembre de 2026 y diagrama Mermaid vertical con tipografía ampliada (`18px`) para una lectura clara.
 - **V0.32** — Renovación integral de `MANUAL_DE_USUARIO.md` en lenguaje humano y accesible para cualquier docente sin formación técnica: recorrido visual con las 5 capturas, diagrama explicativo vertical con tipografía ampliada (`18px`), catálogo presencial/virtual, roles Asistente/Organizador, foto retrato opcional, Pase Cultural Docente y enfoque 100% docente alineado al lanzamiento del 20 de diciembre de 2026.
+- **V0.33** — Actualización del posicionamiento central en `README.md` y `MANUAL_DE_USUARIO.md` (validación de cursos docentes en blockchain Stellar que habilita el acceso al marketplace de herramientas didácticas) y corrección de alto contraste y grosor (`3px`, `#38bdf8`) en las flechas de los diagramas Mermaid para visibilidad nítida en modo claro y oscuro de GitHub.
 
 ## Autoría, Licencia y Derechos de Autor
 - **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**

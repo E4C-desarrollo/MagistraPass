@@ -1,6 +1,6 @@
 # Manual de Usuario — MagistraPass
 
-Bienvenido/a a **MagistraPass**, la plataforma de formación práctica pensada **100% para docentes activos**, donde cada curso que completás se transforma en una **credencial digital permanente** y desbloquea **herramientas listas para usar en tu próxima clase**.
+Bienvenido/a a **MagistraPass**, la plataforma de **validación de cursos docentes por medio de blockchain en Stellar**, que permite a docentes activos acceder luego a un **marketplace de herramientas didácticas** listas para usar en clase.
 
 > **¿Necesito saber de programación, tecnología o criptomonedas para usar MagistraPass?**
 > **Para nada.** Todo funciona con botones claros, como cualquier página web o tienda online. No tenés que instalar programas raros ni anotar claves secretas en un papel.
@@ -24,19 +24,21 @@ Con **MagistraPass** (lanzamiento comercial el **domingo 20 de diciembre de 2026
 No hace falta entender aspectos técnicos para usar la plataforma, pero si te da curiosidad saber cómo cuidamos tu cuenta y tus certificados, este mapa lo resume en un vistazo:
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px', 'primaryColor': '#1e293b', 'primaryTextColor': '#f8fafc', 'primaryBorderColor': '#38bdf8', 'lineColor': '#38bdf8', 'edgeLabelBackground': '#0f172a', 'tertiaryColor': '#0f172a'}}}%%
 flowchart TD
     Docente["Vos en MagistraPass\nmagistrapass.vercel.app"]
     Acceso["Acceso y Pagos Seguros (Pollar)\nEntrás con tu correo o Google\nSin contraseñas difíciles ni claves secretas"]
-    Progreso["Tu Avance Guardado\nMódulos completados, notas y materiales\nSiempre disponibles aunque cambies de equipo"]
-    Certificado["Registro Digital Permanente (Stellar)\nGuarda la prueba oficial de tu credencial\npara que nunca se pierda ni pueda adulterarse"]
+    Certificado["Validación en Blockchain Stellar\nValida tu curso docente de forma permanente\npara que nunca se pierda ni pueda adulterarse"]
+    Marketplace["Marketplace de Herramientas Didácticas\nRúbricas, secuencias didácticas y guías IA\nque se habilitan al validar tu curso"]
     QR["Verificación Pública con QR\nCualquier escuela o institución comprueba\ntu certificado en 5 segundos sin registrarse"]
 
-    Docente <-->|"Ingreso y compra"| Acceso
-    Docente <-->|"Guardado automático"| Progreso
-    Docente -->|"Emisión de credencial"| Certificado
-    Certificado <-->|"Consulta oficial en vivo"| QR
-    Docente -->|"Compartís tu QR o enlace"| QR
+    Docente <-->|"1. Ingreso y cursada"| Acceso
+    Docente -->|"2. Validás tu curso"| Certificado
+    Certificado -->|"3. Habilita tu acceso"| Marketplace
+    Certificado <-->|"4. Consulta oficial en vivo"| QR
+    Docente -->|"5. Compartís tu QR o enlace"| QR
+
+    linkStyle default stroke:#38bdf8,stroke-width:3px
 ```
 
 ---
