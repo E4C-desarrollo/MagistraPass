@@ -9,14 +9,14 @@ Los docentes invierten tiempo y dinero en cursos y materiales de estudio que ter
 MagistraPass permite a docentes activos iniciar sesión, adquirir cursos y materiales de estudio, y utilizar una única billetera activa de Stellar (gestionada sin fricción mediante **Pollar**) para reclamar credenciales on-chain a prueba de manipulaciones y desbloquear herramientas prácticas de aula — guiados paso a paso por un asistente de IA contextual.
 
 ## Qué Lanzamos el Domingo 20 de Diciembre (MVP — Fase 1)
-Para la fecha límite de **BAF Ship It Argentina** el **domingo 20 de diciembre de 2026**, lanzamos un MVP funcional de punta a punta que incluye:
+Para el **lanzamiento comercial del domingo 20 de diciembre de 2026**, presentamos una plataforma lista para operar de punta a punta con foco en monetización directa y valor inmediato para docentes activos:
 1. **Acceso y Checkout sin fricción vía Pollar:** Los docentes se autentican y adquieren un curso práctico y pack de estudio para el aula sin gestionar frases semilla ni exponer claves privadas en Supabase.
 2. **Asistente Docente IA Contextual:** Una guía de IA integrada que lee la pantalla actual y el progreso del docente para ayudarle a bajar los conceptos del curso al aula y completar las acciones on-chain.
 3. **Credencial Verificable On-Chain en Stellar:** Al completar el recorrido de aprendizaje, el docente reclama una credencial verificable en Stellar vinculada a su billetera activa, reemplazando PDFs estáticos y archivos locales por un enlace público y código QR verificable.
 4. **Utilidad Post-Checkout de la Billetera (Desbloqueo del Toolkit):** La misma billetera utilizada en el checkout desbloquea un toolkit de aula curado (rúbricas, plantillas de secuencias didácticas y prompts de IA) inmediatamente después de emitir la credencial.
 
 ## Equipo y Trayectoria
-Construido por un equipo de 2 personas que combina más de 20 años de experiencia en arquitectura de software/sistemas y estrategia pedagógica, con **más de 1 año de experiencia práctica promoviendo IA y blockchain en escuelas a través de E4C**. MagistraPass opera estrictamente para docentes activos (B2C/B2B2C), manteniendo los datos de estudiantes completamente aislados.
+Construido por un equipo de 2 personas que combina más de 20 años de experiencia en arquitectura de software/sistemas y estrategia pedagógica, con **más de 1 año de experiencia práctica promoviendo IA y blockchain en escuelas a través de E4C**. MagistraPass opera exclusivamente para docentes activos bajo un modelo B2C/B2B2C orientado a la rentabilidad a corto plazo.
 
 ## Hoja de Ruta (Roadmap)
 - **Fase 1 (Lanzamiento — 20 de diciembre):** Acceso y checkout docente vía Pollar, guía contextual de IA, credenciales verificables en Stellar y desbloqueo de toolkit de aula.
@@ -24,7 +24,7 @@ Construido por un equipo de 2 personas que combina más de 20 años de experienc
 - **Futuro 2 (Tokenización y Tesorería):** Integración de **Etherfuse** sobre Stellar junto con formación docente avanzada en blockchain y tokenización.
 
 ## Catálogo de Cursos Docentes y Precios en ARS (Conversión USDC BNA en Vivo)
-Todos los cursos están diseñados exclusivamente para docentes activos (cero perfiles de estudiantes ni datos personales de menores) y tienen precios en **Pesos Argentinos (ARS)** con conversión en tiempo real a **USDC (Stellar)** vía `api/rates/bna.ts` (Banco de la Nación Argentina Oficial Venta):
+Todos los cursos están diseñados exclusivamente para docentes activos y tienen precios en **Pesos Argentinos (ARS)** con conversión en tiempo real a **USDC (Stellar)** vía `api/rates/bna.ts` (Banco de la Nación Argentina Oficial Venta):
 
 1. **Trayecto IA (Inteligencia Artificial — 3 Niveles):**
    - **IA Inicial:** `$ 5.000 ARS`
@@ -55,7 +55,7 @@ Marketplace exclusivo para docentes activos con 7 cursos prácticos en los traye
 ![Catálogo y Checkout de MagistraPass](./docs/screenshots/01-catalogo-checkout.png)
 
 ### 2. Mi Curso
-Reproductor guiado que se habilita inmediatamente después del checkout con Pollar, registrando el avance por módulo y sincronizando el progreso docente sin recopilar datos personales de alumnos ni menores.
+Reproductor guiado que se habilita inmediatamente después del checkout con Pollar, registrando el avance por módulo y sincronizando el progreso de cada docente.
 
 ![Mi Curso — Reproductor y progreso docente](./docs/screenshots/02-mi-curso.png)
 
@@ -99,7 +99,7 @@ Pantalla de verificación pública sin integraciones (`/?tx=<hash>`) que consult
    ```
    > **Reglas Invariantes de Seguridad y Privacidad:**
    > - **Cero claves privadas o frases semilla** en Supabase o en el cliente frontend — nunca prefijes secretos de servidor (`STELLAR_ISSUER_SECRET`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, claves `service_role` de Supabase) con `VITE_`. La autenticación, los pagos y la custodia de billetera se delegan estrictamente a **Pollar**.
-   > - **Cero datos personales (PII) de estudiantes o menores** — MagistraPass opera exclusivamente para docentes activos, y Supabase almacena únicamente metadatos docentes, progreso de cursos, permisos del toolkit y direcciones públicas de Stellar / hashes de transacciones protegidos por Row-Level Security (RLS).
+   > - **Alcance 100% docente** — MagistraPass opera exclusivamente para docentes activos, y Supabase almacena únicamente metadatos docentes, progreso de cursos, permisos del toolkit y direcciones públicas de Stellar / hashes de transacciones protegidos por Row-Level Security (RLS).
 4. **Iniciar el servidor local de desarrollo:**
    ```bash
    npm run dev
@@ -114,24 +114,25 @@ Pantalla de verificación pública sin integraciones (`/?tx=<hash>`) que consult
 ## Diagrama de Conexión con Stellar y Soroban
 
 ```mermaid
-flowchart LR
-    UI["Aplicación Web MagistraPass\nhttps://magistrapass.vercel.app/"]
-    Pollar["SDK de Pollar\nAcceso, Pagos y Custodia de Billetera Embebida\n(Cero claves privadas en app/DB)"]
-    API["Rutas Serverless API\n/api/stellar/*, /api/rates/bna, /api/assistant"]
-    Soroban["Contrato Soroban (Stellar Testnet)\nCDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2"]
-    RPC["Stellar Horizon y Soroban RPC\nVerificación Pública en Vivo y QR"]
-    Supa["Supabase (con RLS)\nSolo Metadatos, Progreso y Hashes Públicos\n(Cero claves privadas, cero datos de alumnos)"]
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+    UI["MagistraPass Web App\nmagistrapass.vercel.app"]
+    Pollar["Pollar SDK\nAcceso, Pagos y Billetera\n(Cero claves privadas en app/DB)"]
+    Supa["Supabase (RLS)\nMetadatos, Progreso y Hashes\n(Alcance 100% docente)"]
+    API["API Serverless\n/api/stellar/* · /api/rates/bna · /api/assistant"]
+    Soroban["Contrato Soroban (Testnet)\nCDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2"]
+    RPC["Stellar Horizon y Soroban RPC\nVerificación Pública y QR"]
 
-    UI <-->|"Login, checkout y dirección pública G..."| Pollar
-    UI <-->|"Emisión/revocación, cotización BNA ARS/USDC, guía IA"| API
-    UI <-->|"Lectura/sincronización de progreso y toolkit"| Supa
-    API -->|"Prepara/envía transacciones on-chain"| Soroban
-    API <-->|"Consulta ledger y estado de tx"| RPC
-    Soroban <-->|"Estado persistente y eventos del contrato"| RPC
-    UI -->|"Verificación pública directa por tx/QR"| RPC
+    UI <-->|"Login y checkout"| Pollar
+    UI <-->|"Progreso y toolkit"| Supa
+    UI <-->|"Emisión, BNA e IA"| API
+    API -->|"Tx on-chain"| Soroban
+    API <-->|"Estado de tx"| RPC
+    Soroban <-->|"Eventos y estado"| RPC
+    UI -->|"Verificación QR"| RPC
 ```
 
-## Prueba en Stellar Testnet (BAF Ship It — Misión 02)
+## Prueba en Vivo en Stellar Testnet
 - **Red:** Stellar Testnet (`https://horizon-testnet.stellar.org`)
 - **Implementación:** Emisión de credenciales on-chain mediante `api/stellar/issue-credential.ts` (`manage_data` + `Memo.text`) y verificación pública contra Stellar Horizon Testnet.
 - **Transacción en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5](https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5)
@@ -161,17 +162,17 @@ flowchart LR
 - **V0.08** — Capa de persistencia (`src/services/storage.ts`) con sincronización RLS en `@supabase/supabase-js` (`educator_profiles`, `course_enrollments`, `module_progress`, `stellar_credentials`, `toolkit_entitlements`) + persistencia automática en el navegador para que el progreso, las credenciales y el toolkit sobrevivan recargas de página (cero claves privadas almacenadas).
 - **V0.09** — Endpoint seguro del Asistente de IA en servidor (`api/assistant.ts`) compatible con Gemini (`GEMINI_API_KEY`) y OpenAI (`OPENAI_API_KEY`) con aislamiento contra prompt-injection (OWASP A03), contexto acotado al flujo docente y respaldo local automático.
 - **V0.10** — Precios en Pesos Argentinos (ARS) con conversión en vivo a **USDC (Stellar)** usando el tipo de cambio oficial del **Banco de la Nación Argentina (BNA)** mediante `api/rates/bna.ts` (caché edge de 15 minutos + respaldo automático).
-- **V0.11** — Ejecución en vivo de transacción de credencial en **Stellar Testnet** desde MagistraPass y documentación del enlace de verificación en `stellar.expert` para la Misión 02 de BAF Ship It.
+- **V0.11** — Ejecución en vivo de transacción de credencial en **Stellar Testnet** desde MagistraPass y documentación del enlace de verificación en `stellar.expert`.
 - **V0.12** — Incorporación de derechos de autor oficiales, autoría (`Elsa Miranda — CEO de MagistraPass`), `LICENSE` (código disponible / abierto para forks atribuidos con derechos comerciales y de marca reservados), `NOTICE` y pie de copyright en la app y el manual.
 - **V0.13** — Creación del contrato inteligente Soroban (`contracts/magistrapass_credentials`) con `claim_educator_credential` y `unlock_toolkit_pass`, 4 tests unitarios en Rust aprobados, despliegue en Testnet (`CCYFJX7TXYXMNL34AN3CRZXSJNXFPRKMIAXS3GXZUZSNP3OC3O5V6KBS`) e invocación en vivo en Testnet de `claim_educator_credential`.
 - **V0.14** — Ejecución en vivo en Stellar Testnet de la transición de estado de `unlock_toolkit_pass` (`toolkit_unlocked: false -> true`, emitiendo `ToolkitUnlocked`) y documentación de su enlace de transacción en `stellar.expert`.
 - **V0.15** — Sincronización de `MANUAL_DE_USUARIO.md` y `README.md` con precios ARS + USDC oficial BNA, ayuda **Guía** in-app, persistencia automática y todos los enlaces de verificación en vivo de Stellar Testnet y contrato Soroban (`claim_educator_credential` + `unlock_toolkit_pass`).
 - **V0.16** — Expansión del catálogo docente a 7 cursos en 3 trayectos con precios en ARS + conversión USDC BNA en vivo: **IA** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`), **Blockchain y Tokenización** (Inicial `$5.000`, Intermedio `$15.000`, Avanzado `$25.000`) y **Ley 7018 (EDI)** Curso Integral para Docentes (`$20.000`, 4 módulos mapeados a los Arts. 1–29), más pestañas de filtro por trayecto en el marketplace.
-- **V0.17** — Incorporación de suite de tests automatizados deterministas con Vitest (`src/__tests__/`, 9 tests aprobados cubriendo reglas de catálogo/precios, invariantes de seguridad y alcance exclusivo docente, y transiciones de progreso/credenciales), helpers puros de flujo (`src/services/workflow.ts`), script `"test": "vitest run"` y flujo CI en GitHub Actions (`.github/workflows/ci.yml`) para la Misión 03.
+- **V0.17** — Incorporación de suite de tests automatizados deterministas con Vitest (`src/__tests__/`, 9 tests aprobados cubriendo reglas de catálogo/precios, invariantes de seguridad y alcance exclusivo docente, y transiciones de progreso/credenciales), helpers puros de flujo (`src/services/workflow.ts`), script `"test": "vitest run"` y flujo CI en GitHub Actions (`.github/workflows/ci.yml`).
 - **V0.18** — Habilitación del **Pase Cultural Docente** (ruta `cultural-pass` y `CulturalPassCard.tsx`) con verificación QR sin integraciones (`/?tx=<hash>&pass=cultural`) para alianzas culturales incluyendo *Casa de la Cultura*, guía del asistente IA y tests unitarios deterministas (`src/__tests__/cultural-pass.test.ts`).
 - **V0.19** — Agregado de `revoke_credential` al contrato Soroban (`contracts/magistrapass_credentials`) con validación de autorización docente, guardas contra revocación inexistente/duplicada, emisión del evento `CredentialRevoked` y 8 tests unitarios en Rust aprobados; despliegue en Stellar Testnet (`CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2`), invocaciones en vivo (`claim_educator_credential` -> `unlock_toolkit_pass` -> `revoke_credential`), helpers Soroban RPC (`api/stellar/revoke-credential.ts`, `src/services/stellar.ts`) y cobertura en Vitest (`src/__tests__/soroban-revocation.test.ts`) manteniendo cero claves privadas en cliente/Supabase.
 - **V0.20** — Agregado de `renew_credential_pass` a `contracts/magistrapass_credentials` (`renewals: u32`, `renewed_ledger: Option<u32>`, evento `CredentialRenewed`, autorización docente y guardas de existencia/no revocación, con 12 tests unitarios en Rust aprobados), despliegue del WASM actualizado en Stellar Testnet (`CC27J4APZGAOYA3IAXVGQLLTS5RSNXTSJJJ4SSOMEIFTGNWYNP4ZJNQI`) e invocación en vivo de `renew_credential_pass` (`4853a056963271f65af43cd99bb72c12bc263f265fa768875ab46dcf4c2e0175`).
-- **V0.21** — Implementación de la Misión 04 (**Conectar wallet**) vía `@stellar/freighter-api` (`src/services/freighterWallet.ts`, `src/components/FreighterWalletButton.tsx`) mostrando la dirección pública de Stellar conectada (`G...`) con feedback de copiado y saldo XLM en vivo de Stellar Testnet desde Horizon, completamente aislada del estado de checkout/custodia de Pollar y con cero claves privadas almacenadas, más cobertura Vitest (`src/__tests__/freighter-wallet.test.ts`).
+- **V0.21** — Integración de conexión de billetera (**Conectar wallet**) vía `@stellar/freighter-api` (`src/services/freighterWallet.ts`, `src/components/FreighterWalletButton.tsx`) mostrando la dirección pública de Stellar conectada (`G...`) con feedback de copiado y saldo XLM en vivo de Stellar Testnet desde Horizon, completamente aislada del estado de checkout/custodia de Pollar y con cero claves privadas almacenadas, más cobertura Vitest (`src/__tests__/freighter-wallet.test.ts`).
 - **V0.22** — Rediseño UI/UX enfocado en el compromiso docente y la reducción de saturación visual: Hero editorial con tipografía serif (`src/components/HeroSection.tsx`) con vista previa en vivo de la credencial verificable, el Toolkit y el Pase Cultural; grilla escaneable de cursos en 2 columnas (`src/components/CourseCard.tsx`) con divulgación progresiva (`Ver qué incluye`), navegación simplificada en cabecera, plantillas plegables en el Toolkit y cajón flotante bajo demanda para el Asistente Docente IA.
 - **V0.23** — Carga opcional de foto retrato docente para credenciales verificables (`src/services/educatorPhoto.ts`, `src/components/EducatorPhotoUploader.tsx`, `CredentialPassCard.tsx`, `CulturalPassCard.tsx`) con lista blanca estricta de MIME (JPG/PNG/WebP, rechazando SVG), límite de 5 MB, recorte/compresión cuadrada de 256×256 en el cliente, persistencia local, sincronización automática con el Pase Cultural y cobertura Vitest (`src/__tests__/educator-photo.test.ts`).
 - **V0.24** — Selección de rol inicial en el primer login con Pollar (`organizador` vs. `asistente`) tanto en modo Testnet Demo (`PollarAuthModal.tsx`) como en flujos reales de billetera embebida `@pollar/react` (`PollarRoleOnboardingModal.tsx`), persistiendo el rol elegido por dirección pública de Stellar (`getSavedPollarUserRole` / `savePollarUserRole`) para reconocer automáticamente a usuarios recurrentes, mostrando el distintivo de rol en cabecera y sumando cobertura Vitest (`src/__tests__/pollar-role-onboarding.test.ts`).
@@ -179,8 +180,9 @@ flowchart LR
 - **V0.26** — Visibilidad directa del cierre de sesión en cabecera (botón `Salir` con ícono + etiqueta), conexión de `signOutSupabase()` junto al logout de Pollar y reinicio de estado local (conservando el registro de rol inicial), más banner de confirmación no intrusivo.
 - **V0.27** — División del catálogo docente en dos secciones diferenciadas: **Cursos Presenciales** (talleres presenciales con sede y acreditación QR) y **Cursos Virtuales** (cursos 100% online autoguiados/guiados), incorporando `modality` y `venueLabel` en `Course`, insignias de modalidad en `CourseCard` y pruebas en Vitest.
 - **V0.28** — Generación de tickets QR de check-in presencial de un solo uso tras el pago con Pollar para **Cursos Presenciales** (`src/services/checkInTicket.ts`, `src/components/VenueCheckInTicketCard.tsx`), con interfaz de escaneo y canje en recepción (`/?checkin=TKT-...&nonce=...`), invalidación permanente tras el primer uso bloqueando reescaneos, diseño imprimible y cobertura Vitest (`src/__tests__/venue-checkin-qr.test.ts`).
-- **V0.29** — Cumplimiento de la Misión 07 de BAF Ship It ("Armá la vidriera"): estandarización de nombres deterministas para las capturas en `docs/screenshots/`, incorporación del Recorrido Visual y Capturas de Pantalla (5 pantallas), guía de Instalación Local en 5 Minutos (documentando explícitamente cero claves privadas en cliente/Supabase y cero datos personales de alumnos/menores) y diagrama Mermaid de arquitectura Stellar/Soroban en `README.md`.
+- **V0.29** — Presentación comercial del producto en `README.md`: estandarización de nombres deterministas para las capturas en `docs/screenshots/`, incorporación del Recorrido Visual y Capturas de Pantalla (5 pantallas), guía de Instalación Local en 5 Minutos (documentando cero claves privadas en cliente/Supabase y alcance 100% docente) y diagrama Mermaid de arquitectura Stellar/Soroban.
 - **V0.30** — Traducción integral de `README.md` al español manteniendo todos los enlaces, hashes de verificación en Stellar Testnet, IDs de contratos Soroban y arquitectura técnica intactos.
+- **V0.31** — Refinamiento comercial de `README.md`: enfoque 100% docente orientado al lanzamiento del 20 de diciembre de 2026 y diagrama Mermaid vertical con tipografía ampliada (`18px`) para una lectura clara.
 
 ## Autoría, Licencia y Derechos de Autor
 - **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**
