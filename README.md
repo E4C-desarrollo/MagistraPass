@@ -119,7 +119,7 @@ flowchart TD
     UI["MagistraPass Web App\nmagistrapass.vercel.app"]
     Pollar["Pollar SDK\nAcceso, Pagos y Billetera\n(Cero claves privadas en app/DB)"]
     API["API Serverless\n/api/stellar/* · /api/rates/bna · /api/assistant"]
-    Soroban["Validación en Blockchain Stellar (Soroban Testnet)\nCBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54"]
+    Soroban["Validación en Blockchain Stellar (Soroban Testnet)\nCA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M"]
     RPC["Stellar Horizon y Soroban RPC\nVerificación Pública y QR"]
     Supa["Supabase (RLS)\nProgreso, Validación y Acceso al Marketplace\n(Alcance 100% docente)"]
     Market["Marketplace de Herramientas Didácticas\nRúbricas, Secuencias y Prompts de IA"]
@@ -142,12 +142,12 @@ flowchart TD
 
 ## Contrato Inteligente Soroban (Stellar Testnet)
 - **Ruta del Contrato:** `contracts/magistrapass_credentials/` (`src/lib.rs` + tests unitarios en `src/test.rs`)
-- **Contract ID en Testnet:** `CBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54`
-- **Transacción de Despliegue:** [https://stellar.expert/explorer/testnet/tx/6e74aa98e967ac7bd88395211cb67dcb4cdea09c97d8990dc525c63322103bcd](https://stellar.expert/explorer/testnet/tx/6e74aa98e967ac7bd88395211cb67dcb4cdea09c97d8990dc525c63322103bcd)
+- **Contract ID en Testnet:** `CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M`
+- **Transacción de Despliegue:** [https://stellar.expert/explorer/testnet/tx/1159ff90d4e1876f47155bfacefef840306f90fc766133d2eb9d1f8ef68fbefc](https://stellar.expert/explorer/testnet/tx/1159ff90d4e1876f47155bfacefef840306f90fc766133d2eb9d1f8ef68fbefc)
 - **Inicialización de Emisor (`initialize_issuer`):** Configura por única vez `DataKey::Issuer` con `issuer.require_auth()`.
-  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/549045ce1f68925f9716399537f52e62be904d1e039e137e03cb9b98d0fe6280](https://stellar.expert/explorer/testnet/tx/549045ce1f68925f9716399537f52e62be904d1e039e137e03cb9b98d0fe6280)
+  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/81f81e7fcde958dd014cdd1d4c99061334815c1103b6f04b78b02ad10415cd06](https://stellar.expert/explorer/testnet/tx/81f81e7fcde958dd014cdd1d4c99061334815c1103b6f04b78b02ad10415cd06)
 - **Función Pública #1 (`claim_educator_credential`):** Exige `educator.require_auth()`, rechaza hashes vacíos, bloquea reclamos duplicados por `(educator, course_id)`, escribe el `CredentialRecord` persistente, incrementa el contador y emite `CredentialClaimed`.
-  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/4bbd5b3ac25385155266f95cfba86bb06294ebfec6867b17f5c491baff32e4b1](https://stellar.expert/explorer/testnet/tx/4bbd5b3ac25385155266f95cfba86bb06294ebfec6867b17f5c491baff32e4b1)
+  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/7277895bb0ca7742649c4baf1c37f53d18910b1d63156748f2126276b8590e04](https://stellar.expert/explorer/testnet/tx/7277895bb0ca7742649c4baf1c37f53d18910b1d63156748f2126276b8590e04)
 - **Función Pública #2 (`unlock_toolkit_pass`):** Exige `educator.require_auth()`, verifica que exista una credencial activa (`CredentialNotFound`) y no revocada (`CredentialAlreadyRevoked`), previene desbloqueos duplicados (`ToolkitAlreadyUnlocked`), transiciona `toolkit_unlocked: false -> true`, incrementa el contador de desbloqueos y emite `ToolkitUnlocked`.
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa](https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa)
 - **Función Pública #3 (`revoke_credential`):** Exige `educator.require_auth()`, valida que la credencial exista (`CredentialNotFound`) y esté activa (`CredentialAlreadyRevoked`), transiciona `revoked: false -> true` (registrando `revoked_ledger` y deshabilitando `toolkit_unlocked`), incrementa `TotalRevoked` y emite `CredentialRevoked`.
@@ -156,7 +156,11 @@ flowchart TD
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/42ab5cd3d67ff3c6b54ce513ca9986c199e7f1d353bd01d9285ac0c3b38ca3a5](https://stellar.expert/explorer/testnet/tx/42ab5cd3d67ff3c6b54ce513ca9986c199e7f1d353bd01d9285ac0c3b38ca3a5)
 - **Función Pública #5 (`rehabilitate_credential`):** Exige `authority.require_auth()`, valida que la credencial exista (`CredentialNotFound`), verifica que `authority` coincida con el `issuer` almacenado en `CredentialRecord` (`Unauthorized`, configurable una sola vez vía `initialize_issuer` / `DataKey::Issuer`) y que la credencial esté revocada (`CredentialNotRevoked`), restaura `revoked: true -> false` limpiando `revoked_ledger`, incrementa `TotalRehabilitated` y emite `CredentialRehabilitated`.
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/158ac231423babb19d54c44a1974b53ea4d0204682762745058841f1603424c4](https://stellar.expert/explorer/testnet/tx/158ac231423babb19d54c44a1974b53ea4d0204682762745058841f1603424c4)
-- **Ejecutar Tests Unitarios:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (17 tests aprobados)
+- **Función Pública #6 (`attest_course_completion`):** Exige `issuer.require_auth()`, valida que coincida con `DataKey::Issuer` (`Unauthorized`), rechaza `evidence_hash` nulo (`InvalidCredentialHash`), verifica credencial existente y no revocada, incrementa `attestation_count`, guarda el digest no-PII en `DataKey::Attestation` y emite `CourseAttested`.
+  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/dbe7f51a4286014b6461b5191c9d78d4dd53f681273d35972d6a43885418966b](https://stellar.expert/explorer/testnet/tx/dbe7f51a4286014b6461b5191c9d78d4dd53f681273d35972d6a43885418966b)
+- **Función Pública #7 (`transfer_credential_issuer`):** Exige `current_issuer.require_auth()`, verifica que coincida con `DataKey::Issuer` (`Unauthorized`), actualiza el emisor institucional a `new_issuer` y emite `IssuerTransferred`.
+  - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/5892053e343447c41006b24ca396d80c5f9bfc3e7c95cb77bb11dc87bb1d3c3e](https://stellar.expert/explorer/testnet/tx/5892053e343447c41006b24ca396d80c5f9bfc3e7c95cb77bb11dc87bb1d3c3e)
+- **Ejecutar Tests Unitarios:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (23 tests aprobados)
 - **Compilar WASM Release:** `cargo build --manifest-path contracts/magistrapass_credentials/Cargo.toml --target wasm32v1-none --release`
 
 ## Historial de Versiones (Changelog)
@@ -195,6 +199,7 @@ flowchart TD
 - **V0.33** — Actualización del posicionamiento central en `README.md` y `MANUAL_DE_USUARIO.md` (validación de cursos docentes en blockchain Stellar que habilita el acceso al marketplace de herramientas didácticas) y corrección de alto contraste y grosor (`3px`, `#38bdf8`) en las flechas de los diagramas Mermaid para visibilidad nítida en modo claro y oscuro de GitHub.
 - **V0.34** — Extensión del ciclo de vida del contrato inteligente Soroban (`contracts/magistrapass_credentials`): incorporación de `issuer: Address` en `CredentialRecord` (inicializado desde `DataKey::Issuer` vía `initialize_issuer` o desde la dirección docente), errores `Unauthorized` y `CredentialNotRevoked`, función pública `rehabilitate_credential` con emisión de `CredentialRehabilitated`, 17 tests unitarios en Rust aprobados y compilación release `wasm32v1-none`.
 - **V0.35** — Despliegue en vivo en Stellar Testnet del contrato Soroban actualizado (`CBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54`) y ejecución de transacciones separadas verificables en `stellar.expert`: `initialize_issuer`, `claim_educator_credential`, `revoke_credential`, `rehabilitate_credential` (`158ac231423babb19d54c44a1974b53ea4d0204682762745058841f1603424c4`) y `renew_credential_pass` (`42ab5cd3d67ff3c6b54ce513ca9986c199e7f1d353bd01d9285ac0c3b38ca3a5`).
+- **V0.36** — Gobernanza y atestación institucional en Soroban (`transfer_credential_issuer`, `attest_course_completion`, `attestation_count` y `DataKey::Attestation` no-PII; 23 tests unitarios en Rust aprobados), helpers RPC tipados en `src/services/stellar.ts` y `src/types/magistrapass.ts` (firma vía billetera/Pollar únicamente, cero claves privadas), cobertura Vitest (`src/__tests__/soroban-lifecycle.test.ts`, 33 tests aprobados), despliegue en Stellar Testnet (`CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M`) e invocaciones en vivo de `attest_course_completion` (`dbe7f51a4286014b6461b5191c9d78d4dd53f681273d35972d6a43885418966b`) y `transfer_credential_issuer` (`5892053e343447c41006b24ca396d80c5f9bfc3e7c95cb77bb11dc87bb1d3c3e`).
 
 ## Autoría, Licencia y Derechos de Autor
 - **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**

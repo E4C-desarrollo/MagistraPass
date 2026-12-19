@@ -1,10 +1,18 @@
 import type {
+  AttestCourseCompletionParams,
   Course,
   EducatorSession,
   LiveStellarVerification,
+  RehabilitateCredentialParams,
+  RenewCredentialPassParams,
+  SorobanInvocationResult,
+  SorobanLifecycleMethod,
+  SorobanPreparedInvocation,
   SorobanPreparedRevocation,
   SorobanRevocationResult,
+  SorobanWalletSigner,
   StellarCredential,
+  TransferCredentialIssuerParams,
 } from '../types/magistrapass';
 
 const STELLAR_NETWORK =
@@ -12,7 +20,7 @@ const STELLAR_NETWORK =
 
 export const SOROBAN_CREDENTIALS_CONTRACT_ID =
   import.meta.env.VITE_SOROBAN_CREDENTIALS_CONTRACT_ID?.trim() ||
-  'CC27J4APZGAOYA3IAXVGQLLTS5RSNXTSJJJ4SSOMEIFTGNWYNP4ZJNQI';
+  'CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M';
 
 export const SOROBAN_RPC_URL =
   import.meta.env.VITE_STELLAR_RPC_URL?.trim() ||
@@ -20,9 +28,15 @@ export const SOROBAN_RPC_URL =
     ? 'https://soroban-mainnet.stellar.org'
     : 'https://soroban-testnet.stellar.org');
 
+export const SOROBAN_LIFECYCLE_API_ENDPOINT =
+  import.meta.env.VITE_SOROBAN_LIFECYCLE_API_ENDPOINT?.trim() ||
+  '/api/stellar/soroban-invoke';
+
 const STELLAR_PUBLIC_KEY_RE = /^G[A-Z2-7]{55}$/;
 const SOROBAN_CONTRACT_ID_RE = /^C[A-Z2-7]{55}$/;
 const SOROBAN_SYMBOL_RE = /^[A-Za-z0-9_]{1,32}$/;
+const SOROBAN_DIGEST_HEX_RE = /^[0-9a-f]{64}$/;
+const ZERO_DIGEST_HEX = '0'.repeat(64);
 
 const HORIZON_BASE =
   import.meta.env.VITE_STELLAR_HORIZON_URL?.trim() ||
@@ -321,4 +335,250 @@ export async function revokeSorobanCredential(params: {
   );
 
   return submitSignedSorobanRevocation(signedXdr);
+}
+
+function assertPublicStellarKey(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (!STELLAR_PUBLIC_KEY_RE.test(trimmed)) {
+    throw new Error(`${label} inválida (debe iniciar con G y tener 56 caracteres; nunca uses claves privadas S...).`);
+  }
+  return trimmed;
+}
+
+function assertSorobanContractId(contractId?: string): string {
+  const resolved = (contractId ?? SOROBAN_CREDENTIALS_CONTRACT_ID).trim();
+  if (!SOROBAN_CONTRACT_ID_RE.test(resolved)) {
+    throw new Error('Contract ID de Soroban inválido (debe iniciar con C y tener 56 caracteres).');
+  }
+  return resolved;
+}
+
+function assertSorobanCourseSymbol(rawCourseId: string): string {
+  const courseSymbol = normalizeSorobanCourseSymbol(rawCourseId);
+  if (!SOROBAN_SYMBOL_RE.test(courseSymbol)) {
+    throw new Error('Identificador de curso inválido para Soroban Symbol.');
+  }
+  return courseSymbol;
+}
+
+function assertNonZeroEvidenceHash(rawHash: string): string {
+  const normalized = rawHash.trim().toLowerCase();
+  if (!SOROBAN_DIGEST_HEX_RE.test(normalized) || normalized === ZERO_DIGEST_HEX) {
+    throw new Error('El digest de evidencia (evidenceHash) debe ser un SHA-256 hexadecimal de 64 caracteres no nulo.');
+  }
+  return normalized;
+}
+
+async function postSorobanLifecycleRequest<T>(
+  payload: Record<string, unknown>,
+  errorContext: string
+): Promise<T> {
+  const response = await fetch(SOROBAN_LIFECYCLE_API_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errorDetail = `HTTP ${response.status}`;
+    try {
+      const errBody = (await response.json()) as { error?: string };
+      if (errBody.error) errorDetail = errBody.error;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(`${errorContext} (${errorDetail}).`);
+  }
+
+  return (await response.json()) as T;
+}
+
+/**
+ * Submits a wallet/Pollar-signed Soroban lifecycle XDR to Stellar RPC via the server endpoint.
+ * Zero private keys are ever accepted or stored client-side.
+ */
+export async function submitSignedSorobanInvocation(
+  method: SorobanLifecycleMethod,
+  signedXdr: string
+): Promise<SorobanInvocationResult> {
+  const trimmedXdr = signedXdr.trim();
+  if (!trimmedXdr) {
+    throw new Error('Se requiere una transacción XDR firmada por la billetera/Pollar.');
+  }
+
+  return postSorobanLifecycleRequest<SorobanInvocationResult>(
+    {
+      action: 'submit',
+      method,
+      signedXdr: trimmedXdr,
+    },
+    `No se pudo enviar ${method} en Soroban`
+  );
+}
+
+/**
+ * Prepares an unsigned Soroban transaction XDR for `renew_credential_pass(educator, course_id)`.
+ */
+export async function prepareRenewCredentialPass(
+  params: RenewCredentialPassParams
+): Promise<SorobanPreparedInvocation> {
+  const educatorPublicKey = assertPublicStellarKey(
+    params.educatorPublicKey,
+    'Dirección pública Stellar docente'
+  );
+  const contractId = assertSorobanContractId(params.contractId);
+  const courseSymbol = assertSorobanCourseSymbol(params.courseId);
+
+  return postSorobanLifecycleRequest<SorobanPreparedInvocation>(
+    {
+      action: 'prepare',
+      method: 'renew_credential_pass',
+      contractId,
+      signerPublicKey: educatorPublicKey,
+      educatorPublicKey,
+      courseId: courseSymbol,
+    },
+    'No se pudo preparar la renovación en Soroban'
+  );
+}
+
+/**
+ * End-to-end helper for `renew_credential_pass` using wallet/Pollar signing only.
+ */
+export async function renewSorobanCredentialPass(
+  params: RenewCredentialPassParams & { signTransaction: SorobanWalletSigner }
+): Promise<SorobanInvocationResult> {
+  const prepared = await prepareRenewCredentialPass(params);
+  const signedXdr = await params.signTransaction(prepared.unsignedXdr, prepared.networkPassphrase);
+  return submitSignedSorobanInvocation('renew_credential_pass', signedXdr);
+}
+
+/**
+ * Prepares an unsigned Soroban transaction XDR for `rehabilitate_credential(authority, educator, course_id)`.
+ */
+export async function prepareRehabilitateCredential(
+  params: RehabilitateCredentialParams
+): Promise<SorobanPreparedInvocation> {
+  const authorityPublicKey = assertPublicStellarKey(
+    params.authorityPublicKey,
+    'Dirección pública Stellar de la autoridad emisora'
+  );
+  const educatorPublicKey = assertPublicStellarKey(
+    params.educatorPublicKey,
+    'Dirección pública Stellar docente'
+  );
+  const contractId = assertSorobanContractId(params.contractId);
+  const courseSymbol = assertSorobanCourseSymbol(params.courseId);
+
+  return postSorobanLifecycleRequest<SorobanPreparedInvocation>(
+    {
+      action: 'prepare',
+      method: 'rehabilitate_credential',
+      contractId,
+      signerPublicKey: authorityPublicKey,
+      authorityPublicKey,
+      educatorPublicKey,
+      courseId: courseSymbol,
+    },
+    'No se pudo preparar la rehabilitación en Soroban'
+  );
+}
+
+/**
+ * End-to-end helper for `rehabilitate_credential` using wallet/Pollar signing only.
+ */
+export async function rehabilitateSorobanCredential(
+  params: RehabilitateCredentialParams & { signTransaction: SorobanWalletSigner }
+): Promise<SorobanInvocationResult> {
+  const prepared = await prepareRehabilitateCredential(params);
+  const signedXdr = await params.signTransaction(prepared.unsignedXdr, prepared.networkPassphrase);
+  return submitSignedSorobanInvocation('rehabilitate_credential', signedXdr);
+}
+
+/**
+ * Prepares an unsigned Soroban transaction XDR for `transfer_credential_issuer(current_issuer, new_issuer)`.
+ */
+export async function prepareTransferCredentialIssuer(
+  params: TransferCredentialIssuerParams
+): Promise<SorobanPreparedInvocation> {
+  const currentIssuerPublicKey = assertPublicStellarKey(
+    params.currentIssuerPublicKey,
+    'Dirección pública Stellar del emisor actual'
+  );
+  const newIssuerPublicKey = assertPublicStellarKey(
+    params.newIssuerPublicKey,
+    'Dirección pública Stellar del nuevo emisor'
+  );
+  if (currentIssuerPublicKey === newIssuerPublicKey) {
+    throw new Error('La dirección del nuevo emisor debe ser distinta a la del emisor actual.');
+  }
+  const contractId = assertSorobanContractId(params.contractId);
+
+  return postSorobanLifecycleRequest<SorobanPreparedInvocation>(
+    {
+      action: 'prepare',
+      method: 'transfer_credential_issuer',
+      contractId,
+      signerPublicKey: currentIssuerPublicKey,
+      currentIssuerPublicKey,
+      newIssuerPublicKey,
+    },
+    'No se pudo preparar la transferencia de emisor en Soroban'
+  );
+}
+
+/**
+ * End-to-end helper for `transfer_credential_issuer` using wallet/Pollar signing only.
+ */
+export async function transferSorobanCredentialIssuer(
+  params: TransferCredentialIssuerParams & { signTransaction: SorobanWalletSigner }
+): Promise<SorobanInvocationResult> {
+  const prepared = await prepareTransferCredentialIssuer(params);
+  const signedXdr = await params.signTransaction(prepared.unsignedXdr, prepared.networkPassphrase);
+  return submitSignedSorobanInvocation('transfer_credential_issuer', signedXdr);
+}
+
+/**
+ * Prepares an unsigned Soroban transaction XDR for
+ * `attest_course_completion(issuer, educator, course_id, evidence_hash)`.
+ */
+export async function prepareAttestCourseCompletion(
+  params: AttestCourseCompletionParams
+): Promise<SorobanPreparedInvocation> {
+  const issuerPublicKey = assertPublicStellarKey(
+    params.issuerPublicKey,
+    'Dirección pública Stellar del emisor'
+  );
+  const educatorPublicKey = assertPublicStellarKey(
+    params.educatorPublicKey,
+    'Dirección pública Stellar docente'
+  );
+  const contractId = assertSorobanContractId(params.contractId);
+  const courseSymbol = assertSorobanCourseSymbol(params.courseId);
+  const evidenceHash = assertNonZeroEvidenceHash(params.evidenceHash);
+
+  return postSorobanLifecycleRequest<SorobanPreparedInvocation>(
+    {
+      action: 'prepare',
+      method: 'attest_course_completion',
+      contractId,
+      signerPublicKey: issuerPublicKey,
+      issuerPublicKey,
+      educatorPublicKey,
+      courseId: courseSymbol,
+      evidenceHash,
+    },
+    'No se pudo preparar la atestación de curso en Soroban'
+  );
+}
+
+/**
+ * End-to-end helper for `attest_course_completion` using wallet/Pollar signing only.
+ */
+export async function attestSorobanCourseCompletion(
+  params: AttestCourseCompletionParams & { signTransaction: SorobanWalletSigner }
+): Promise<SorobanInvocationResult> {
+  const prepared = await prepareAttestCourseCompletion(params);
+  const signedXdr = await params.signTransaction(prepared.unsignedXdr, prepared.networkPassphrase);
+  return submitSignedSorobanInvocation('attest_course_completion', signedXdr);
 }

@@ -33,12 +33,14 @@ pub enum MagistraPassError {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Credential(Address, Symbol),
+    Attestation(Address, Symbol, BytesN<32>),
     Issuer,
     TotalIssued,
     TotalToolkitsUnlocked,
     TotalRevoked,
     TotalRenewed,
     TotalRehabilitated,
+    TotalAttestations,
 }
 
 #[contracttype]
@@ -54,6 +56,7 @@ pub struct CredentialRecord {
     pub renewals: u32,
     pub renewed_ledger: Option<u32>,
     pub issuer: Address,
+    pub attestation_count: u32,
 }
 
 #[contractevent]
@@ -107,6 +110,29 @@ pub struct CredentialRehabilitated {
     pub course_id: Symbol,
     pub authority: Address,
     pub rehabilitated_ledger: u32,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IssuerTransferred {
+    #[topic]
+    pub previous_issuer: Address,
+    #[topic]
+    pub new_issuer: Address,
+    pub transferred_ledger: u32,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CourseAttested {
+    #[topic]
+    pub educator: Address,
+    #[topic]
+    pub course_id: Symbol,
+    pub issuer: Address,
+    pub evidence_hash: BytesN<32>,
+    pub attestation_count: u32,
+    pub attested_ledger: u32,
 }
 
 #[contract]
@@ -172,6 +198,7 @@ impl MagistraPassCredentialsContract {
             renewals: 0,
             renewed_ledger: None,
             issuer,
+            attestation_count: 0,
         };
 
         env.storage().persistent().set(&key, &record);
@@ -410,6 +437,128 @@ impl MagistraPassCredentialsContract {
         Ok(record)
     }
 
+    /// Transfers the institutional credential issuer authority to a new address.
+    ///
+    /// Enforces:
+    /// 1. `current_issuer.require_auth()`.
+    /// 2. `current_issuer` must match the stored `DataKey::Issuer` (`Unauthorized`).
+    /// 3. Updates `DataKey::Issuer` to `new_issuer` and publishes `IssuerTransferred`.
+    pub fn transfer_credential_issuer(
+        env: Env,
+        current_issuer: Address,
+        new_issuer: Address,
+    ) -> Result<Address, MagistraPassError> {
+        current_issuer.require_auth();
+
+        let stored_issuer: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Issuer)
+            .ok_or(MagistraPassError::Unauthorized)?;
+
+        if current_issuer != stored_issuer {
+            return Err(MagistraPassError::Unauthorized);
+        }
+
+        env.storage().instance().set(&DataKey::Issuer, &new_issuer);
+
+        IssuerTransferred {
+            previous_issuer: current_issuer,
+            new_issuer: new_issuer.clone(),
+            transferred_ledger: env.ledger().sequence(),
+        }
+        .publish(&env);
+
+        Ok(new_issuer)
+    }
+
+    /// Records a non-PII institutional attestation digest for an active educator credential.
+    ///
+    /// Enforces:
+    /// 1. `issuer.require_auth()` and verifies `issuer` matches stored `DataKey::Issuer` (`Unauthorized`).
+    /// 2. `evidence_hash` must be non-zero (`InvalidCredentialHash`).
+    /// 3. Credential must exist (`CredentialNotFound`) and not be revoked (`CredentialAlreadyRevoked`).
+    /// 4. Increments `attestation_count`, persists the attestation digest under
+    ///    `DataKey::Attestation(educator, course_id, evidence_hash)`, increments `TotalAttestations`,
+    ///    and publishes `CourseAttested`.
+    pub fn attest_course_completion(
+        env: Env,
+        issuer: Address,
+        educator: Address,
+        course_id: Symbol,
+        evidence_hash: BytesN<32>,
+    ) -> Result<CredentialRecord, MagistraPassError> {
+        issuer.require_auth();
+
+        let stored_issuer: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Issuer)
+            .ok_or(MagistraPassError::Unauthorized)?;
+
+        if issuer != stored_issuer {
+            return Err(MagistraPassError::Unauthorized);
+        }
+
+        let zero_hash = BytesN::from_array(&env, &[0u8; 32]);
+        if evidence_hash == zero_hash {
+            return Err(MagistraPassError::InvalidCredentialHash);
+        }
+
+        let key = DataKey::Credential(educator.clone(), course_id.clone());
+        let mut record: CredentialRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(MagistraPassError::CredentialNotFound)?;
+
+        if record.revoked {
+            return Err(MagistraPassError::CredentialAlreadyRevoked);
+        }
+
+        let attested_ledger = env.ledger().sequence();
+        record.attestation_count += 1;
+
+        env.storage().persistent().set(&key, &record);
+        env.storage().persistent().set(
+            &DataKey::Attestation(educator.clone(), course_id.clone(), evidence_hash.clone()),
+            &attested_ledger,
+        );
+
+        let total_attestations: u32 = env
+            .storage()
+            .instance()
+            .get(&DataKey::TotalAttestations)
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalAttestations, &(total_attestations + 1));
+
+        CourseAttested {
+            educator,
+            course_id,
+            issuer,
+            evidence_hash,
+            attestation_count: record.attestation_count,
+            attested_ledger,
+        }
+        .publish(&env);
+
+        Ok(record)
+    }
+
+    /// Returns whether a non-PII attestation digest has been recorded for `(educator, course_id)`.
+    pub fn has_attestation(
+        env: Env,
+        educator: Address,
+        course_id: Symbol,
+        evidence_hash: BytesN<32>,
+    ) -> bool {
+        env.storage()
+            .persistent()
+            .has(&DataKey::Attestation(educator, course_id, evidence_hash))
+    }
+
     /// Returns the configured institutional issuer authority, if initialized.
     pub fn issuer(env: Env) -> Option<Address> {
         env.storage().instance().get(&DataKey::Issuer)
@@ -454,6 +603,14 @@ impl MagistraPassCredentialsContract {
         env.storage()
             .instance()
             .get(&DataKey::TotalRehabilitated)
+            .unwrap_or(0)
+    }
+
+    /// Returns total institutional course attestations recorded by this contract.
+    pub fn total_attestations(env: Env) -> u32 {
+        env.storage()
+            .instance()
+            .get(&DataKey::TotalAttestations)
             .unwrap_or(0)
     }
 }

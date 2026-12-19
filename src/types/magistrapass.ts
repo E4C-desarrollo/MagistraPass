@@ -121,6 +121,68 @@ export interface SorobanRevocationResult {
   explorerUrl: string;
 }
 
+export type SorobanLifecycleMethod =
+  | 'renew_credential_pass'
+  | 'rehabilitate_credential'
+  | 'transfer_credential_issuer'
+  | 'attest_course_completion';
+
+/** Wallet/Pollar transaction signer callback — never accepts or stores raw private keys. */
+export type SorobanWalletSigner = (
+  unsignedXdr: string,
+  networkPassphrase: string
+) => Promise<string>;
+
+export interface SorobanPreparedInvocation {
+  method: SorobanLifecycleMethod;
+  contractId: string;
+  signerPublicKey: string;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  networkPassphrase: string;
+  unsignedXdr: string;
+  courseSymbol?: string;
+  educatorPublicKey?: string;
+  newIssuerPublicKey?: string;
+  evidenceHash?: string;
+}
+
+export interface SorobanInvocationResult {
+  method: SorobanLifecycleMethod;
+  transactionHash: string;
+  status: 'SUCCESS' | 'PENDING';
+  ledger?: number;
+  network: 'Stellar Testnet' | 'Stellar Mainnet';
+  explorerUrl: string;
+}
+
+export interface RenewCredentialPassParams {
+  educatorPublicKey: string;
+  courseId: string;
+  contractId?: string;
+}
+
+export interface RehabilitateCredentialParams {
+  authorityPublicKey: string;
+  educatorPublicKey: string;
+  courseId: string;
+  contractId?: string;
+}
+
+export interface TransferCredentialIssuerParams {
+  currentIssuerPublicKey: string;
+  newIssuerPublicKey: string;
+  contractId?: string;
+}
+
+export interface AttestCourseCompletionParams {
+  issuerPublicKey: string;
+  educatorPublicKey: string;
+  courseId: string;
+  /** Non-PII 64-char hex SHA-256 evidence digest (never all zeros). */
+  evidenceHash: string;
+  contractId?: string;
+}
+
 export interface LiveStellarVerification {
   verified: boolean;
   transactionHash: string;
