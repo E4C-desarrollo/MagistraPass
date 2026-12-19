@@ -97,7 +97,7 @@ export function HeroSection({
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-canvas/70 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-slate-600 hover:bg-slate-800"
               >
                 <Wallet className="h-4 w-4 text-blue-400" />
-                Ingresar en 1 clic
+                Ingresar con correo o Google
               </button>
             )}
           </div>
@@ -105,7 +105,7 @@ export function HeroSection({
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-verify-400" />
-              Exclusivo para docentes activos
+              Exclusivo para docentes activos (+18)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-verify-400" />
@@ -127,7 +127,7 @@ export function HeroSection({
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Credencial verificable
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">Stellar QR</span>
+                <span className="font-mono text-[11px] text-slate-400">Verificable por QR</span>
               </div>
 
               <div className="mt-3.5 flex items-center justify-between gap-4">

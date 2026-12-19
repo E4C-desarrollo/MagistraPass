@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BookOpenCheck, CheckCircle2, HelpCircle, X } from 'lucide-react';
 import type { AppRoute } from '../types/magistrapass';
 
@@ -16,15 +17,15 @@ const GUIDE_STEPS: Array<{
 }> = [
   {
     number: '1',
-    title: 'Ingresá con Pollar (sin claves raras)',
+    title: 'Ingresá con tu correo o Google (sin claves raras)',
     description:
-      'Tocá "Ingresar con Pollar" arriba a la derecha y entrá con tu correo o Google. Tu cuenta digital segura se crea sola, sin frases semilla ni configuraciones técnicas.',
+      'Tocá "Ingresar" arriba a la derecha y entrá con tu correo o Google. Tu cuenta digital segura se crea sola, sin contraseñas difíciles ni configuraciones técnicas.',
   },
   {
     number: '2',
-    title: 'Elegí y adquirí tu curso práctico',
+    title: 'Elegí y empezá tu curso práctico',
     description:
-      'En "Catálogo y Checkout", revisá qué incluye el curso y su pack de estudio, y tocá "Adquirir con Pollar" para habilitar tus módulos al instante.',
+      'En "Catálogo", tocá "Ver qué incluye" en el curso que te interese y luego "Empezar curso" para habilitar tus módulos al instante.',
     actionLabel: 'Ir al Catálogo',
     targetRoute: 'marketplace',
   },
@@ -40,7 +41,7 @@ const GUIDE_STEPS: Array<{
     number: '4',
     title: 'Reclamá tu Credencial Verificable + QR',
     description:
-      'Al completar los módulos, entrá a "Credencial Stellar" y tocá "Reclamar credencial en Stellar". En segundos obtenés un comprobante digital permanente con código QR que no se pierde si se rompe tu compu.',
+      'Al completar los módulos, entrá a "Credencial" y tocá el botón para emitir tu certificado digital con código QR. No se pierde nunca, aunque cambies de computadora.',
     actionLabel: 'Ir a Credencial',
     targetRoute: 'credential',
   },
@@ -48,7 +49,7 @@ const GUIDE_STEPS: Array<{
     number: '5',
     title: 'Copiá tu Toolkit Docente desbloqueado',
     description:
-      'Apenas emitís tu credencial, se abre "Toolkit Docente" con rúbrica analítica, plantilla de clase de 80 minutos y prompts de IA listos para copiar con un clic.',
+      'Apenas emitís tu credencial, se abre "Toolkit" con rúbrica analítica, plantilla de clase de 80 minutos y guías de IA listas para copiar con un clic.',
     actionLabel: 'Ir al Toolkit',
     targetRoute: 'toolkit',
   },
@@ -56,13 +57,22 @@ const GUIDE_STEPS: Array<{
     number: '6',
     title: 'Verificación pública en 5 segundos',
     description:
-      'Cualquier institución puede escanear tu QR, abrir tu enlace o pegar el código en "Verificar QR" para confirmar que tu formación es real, sin registrarse ni pagar nada.',
-    actionLabel: 'Ir a Verificar QR',
+      'Cualquier institución puede escanear tu QR, abrir tu enlace o pegar el código en "Verificar" para confirmar que tu formación es real, sin registrarse ni pagar nada.',
+    actionLabel: 'Ir a Verificar',
     targetRoute: 'verify',
   },
 ];
 
 export function UserGuideModal({ open, onClose, onNavigate }: UserGuideModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   function handleJump(route: AppRoute) {
@@ -76,6 +86,9 @@ export function UserGuideModal({ open, onClose, onNavigate }: UserGuideModalProp
       role="dialog"
       aria-modal="true"
       aria-labelledby="user-guide-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
       <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-surface shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-6 py-5">
@@ -151,15 +164,15 @@ export function UserGuideModal({ open, onClose, onNavigate }: UserGuideModalProp
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-verify-400" />
                 <span>
                   <strong className="text-slate-100">¿Se guardan datos de alumnos?</strong> Nunca.
-                  MagistraPass es exclusivamente para docentes activos.
+                  MagistraPass es exclusivamente para docentes activos mayores de 18 años (+18).
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-verify-400" />
                 <span>
-                  <strong className="text-slate-100">¿Tenés una duda puntual?</strong> Usá el{' '}
-                  <em>Asistente Docente IA</em> del panel derecho: sabe en qué pantalla estás y te
-                  guía en el momento.
+                  <strong className="text-slate-100">¿Tenés una duda puntual?</strong> Tocá el botón{' '}
+                  <em>Asistente IA</em> abajo a la derecha: sabe en qué pantalla estás y te guía en
+                  el momento.
                 </span>
               </li>
             </ul>

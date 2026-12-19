@@ -548,6 +548,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-slate-100">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-cobalt-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Saltar al contenido principal
+      </a>
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -570,6 +576,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setRoute(item.id)}
+                  aria-current={active ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                     active
                       ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25'
@@ -663,7 +670,7 @@ export default function App() {
       </header>
 
       {/* Main Content — spacious single column, AI Assistant available on demand */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main id="contenido-principal" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         {logoutNotice && (
           <div
             role="status"
@@ -1477,8 +1484,8 @@ export default function App() {
                   </h1>
                 </div>
                 <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
-                  Validá cualquier credencial MagistraPass en vivo contra Stellar Horizon, sin
-                  cuentas ni integraciones previas.
+                  Comprobá al instante si una credencial de MagistraPass es auténtica y está vigente
+                  en el registro oficial de Stellar, sin crear cuentas ni pagar nada.
                 </p>
               </div>
 
@@ -1487,7 +1494,8 @@ export default function App() {
                   type="text"
                   value={verifyTxInput}
                   onChange={(e) => setVerifyTxInput(e.target.value)}
-                  placeholder="Pegá el hash de transacción Stellar Testnet (64 caracteres hex)…"
+                  aria-label="Código o hash de la credencial a verificar"
+                  placeholder="Pegá el código o hash de la credencial (64 caracteres)…"
                   className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3.5 py-2.5 font-mono text-xs text-slate-100 placeholder:font-sans placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 />
                 <button
@@ -1496,7 +1504,7 @@ export default function App() {
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cobalt-500 disabled:opacity-50"
                 >
                   <Search className="h-4 w-4" />
-                  {verifyingLive ? 'Consultando Horizon…' : 'Verificar en Stellar'}
+                  {verifyingLive ? 'Verificando…' : 'Verificar credencial'}
                 </button>
               </form>
 
@@ -1530,19 +1538,19 @@ export default function App() {
 
                   <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
                     <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
-                      <dt className="text-slate-400">Código de credencial (Memo on-chain)</dt>
+                      <dt className="text-slate-400">Código de credencial</dt>
                       <dd className="mt-1 font-mono text-sm font-semibold text-slate-100">
                         {liveVerification.memo || '—'}
                       </dd>
                     </div>
                     <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
-                      <dt className="text-slate-400">Fecha confirmada en ledger</dt>
+                      <dt className="text-slate-400">Fecha de emisión oficial</dt>
                       <dd className="mt-1 font-medium text-slate-100">
                         {new Date(liveVerification.createdAt).toLocaleString('es-AR')}
                       </dd>
                     </div>
                     <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3">
-                      <dt className="text-slate-400">Billetera docente vinculada (manage_data)</dt>
+                      <dt className="text-slate-400">Cuenta docente verificada</dt>
                       <dd className="mt-1 break-all font-mono text-verify-400">
                         {liveVerification.educatorWallet ?? 'No declarada'}
                       </dd>
@@ -1555,7 +1563,7 @@ export default function App() {
                     </div>
                     {liveVerification.credentialDigestHex && (
                       <div className="rounded-lg border border-slate-800 bg-canvas/80 p-3 sm:col-span-2">
-                        <dt className="text-slate-400">Digest SHA-256 registrado on-chain</dt>
+                        <dt className="text-slate-400">Huella digital oficial (SHA-256)</dt>
                         <dd className="mt-1 break-all font-mono text-slate-300">
                           {liveVerification.credentialDigestHex}
                         </dd>

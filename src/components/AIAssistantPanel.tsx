@@ -107,7 +107,7 @@ export function AIAssistantPanel({ context, onNavigate, onClose }: AIAssistantPa
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -137,7 +137,7 @@ export function AIAssistantPanel({ context, onNavigate, onClose }: AIAssistantPa
         ))}
         {thinking && (
           <div className="rounded-xl border border-slate-800 bg-surfaceAlt px-3 py-2 text-xs text-slate-400">
-            Analizando tu paso actual…
+            Pensando tu respuesta…
           </div>
         )}
       </div>
@@ -161,6 +161,7 @@ export function AIAssistantPanel({ context, onNavigate, onClose }: AIAssistantPa
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            aria-label="Escribí tu consulta para el asistente docente"
             placeholder="Preguntá sobre tu clase o curso…"
             className="flex-1 rounded-lg border border-slate-700 bg-canvas px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cobalt-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
