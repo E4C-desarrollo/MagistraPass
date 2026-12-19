@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   normalizeSorobanCourseSymbol,
@@ -87,5 +89,30 @@ describe('Soroban credential revocation client helper', () => {
     expect(result.status).toBe('SUCCESS');
     expect(result.network).toBe('Stellar Testnet');
     expect(result.transactionHash).toBe('a'.repeat(64));
+  });
+
+  it('aligns active Soroban Testnet defaults to CBWCUPZ3... and keeps footer leadership attribution accurate', () => {
+    const ACTIVE_CONTRACT_ID = 'CBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54';
+    const STALE_CONTRACT_ID = 'CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2';
+
+    expect(SOROBAN_CREDENTIALS_CONTRACT_ID).toBe(ACTIVE_CONTRACT_ID);
+
+    const apiRevokeSrc = readFileSync(
+      resolve(process.cwd(), 'api', 'stellar', 'revoke-credential.ts'),
+      'utf8'
+    );
+    const envExampleSrc = readFileSync(resolve(process.cwd(), '.env.example'), 'utf8');
+    const appSrc = readFileSync(resolve(process.cwd(), 'src', 'App.tsx'), 'utf8');
+
+    expect(apiRevokeSrc).toContain(ACTIVE_CONTRACT_ID);
+    expect(apiRevokeSrc).not.toContain(STALE_CONTRACT_ID);
+    expect(envExampleSrc).toContain(`VITE_SOROBAN_CREDENTIALS_CONTRACT_ID=${ACTIVE_CONTRACT_ID}`);
+    expect(envExampleSrc).toContain(`SOROBAN_CREDENTIALS_CONTRACT_ID=${ACTIVE_CONTRACT_ID}`);
+    expect(envExampleSrc).not.toContain(STALE_CONTRACT_ID);
+
+    expect(appSrc).toContain('Pablo Sebastián Gómez — Founder &amp; CTO');
+    expect(appSrc).toContain('Elsa Gisela Miranda');
+    expect(appSrc).toContain('Liderazgo Pedagógico y Comunicaciones');
+    expect(appSrc).toContain('docentes activos (+18)');
   });
 });
