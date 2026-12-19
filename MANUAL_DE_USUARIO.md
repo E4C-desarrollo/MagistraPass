@@ -142,6 +142,18 @@ La plataforma consulta el registro público oficial en tiempo real y confirma la
 
 ---
 
+### ¿Qué pasa con tu credencial a lo largo del tiempo? (Ciclo de vida simple)
+
+Tu credencial digital no es un papel rígido que queda congelado para siempre; acompaña tu recorrido profesional de forma clara y segura:
+
+- **Renovación del pase:** si actualizás tu capacitación o necesitás confirmar que tu credencial sigue al día, podés renovarla desde tu propia cuenta manteniendo todo tu historial intacto.
+- **Anulación (revocación) si hubo un error:** si alguna vez hace falta dar de baja una credencial, queda marcada como anulada al instante para que cualquier persona que escanee el QR vea el estado real.
+- **Reactivación (rehabilitación) con respaldo oficial:** si una credencial se anuló por error o vuelve a habilitarse, solo la institución emisora autorizada puede reactivarla de forma transparente.
+- **Sello oficial de finalización de curso:** además de tu credencial, la institución puede agregar un sello digital verificable que respalda que completaste el trayecto, sin exponer datos personales sensibles ni información de estudiantes.
+- **Continuidad garantizada:** incluso si con los años cambia el equipo o la autoridad responsable de emitir certificados, la institución puede traspasar esa responsabilidad de forma ordenada sin que ningún docente pierda sus credenciales ya obtenidas.
+
+---
+
 ### Paso 7 — Apoyate en el Asistente Docente IA (siempre disponible)
 
 En todas las pantallas tenés disponible al **Asistente Docente IA**:
@@ -172,19 +184,26 @@ No. Cualquier institución o persona puede verificar una credencial de forma gra
 **¿Puedo usar MagistraPass si soy coordinador o directivo que organiza capacitaciones?**  
 Sí. Al ingresar por primera vez elegí el rol **Organizador** para habilitar el **Panel Organizador**, crear grupos docentes, generar enlaces verificables y validar tickets QR en recepción con un solo clic.
 
+**¿MagistraPass guarda datos de mis alumnos o de menores de edad?**  
+**Nunca.** MagistraPass es una plataforma pensada exclusivamente para **docentes activos mayores de 18 años (+18)**. No crea perfiles de alumnos, no pide información de estudiantes ni guarda claves secretas.
+
 ---
 
 ## Comprobantes Públicos de Referencia
 
-Para quienes deseen inspeccionar cómo se ve un registro público oficial en internet (sin necesidad de saber programación), estos enlaces muestran ejemplos reales de credenciales verificables y desbloqueos registrados públicamente:
+Para quienes deseen inspeccionar cómo se ve un registro público oficial en internet (sin necesidad de saber programación), estos enlaces muestran ejemplos reales registrados públicamente en la red de pruebas oficial:
 
 - **Ejemplo de credencial registrada públicamente:** [Ver comprobante en línea](https://stellar.expert/explorer/testnet/tx/25aa2ccf58c7158587c65ea663c01f6c492af151fe645644ecb67e7685f5e0d5)
-- **Registro oficial de emisión de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/c234aef24b3e8c3998e62e351775490b0f784c00f2d59ad5d94f09c26c08fdbc)
+- **Registro oficial de emisión de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/7277895bb0ca7742649c4baf1c37f53d18910b1d63156748f2126276b8590e04)
 - **Registro oficial de desbloqueo de Toolkit:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/bb07f21e81f1242faa9c4124a82f5f0c6adc8fe04ee75b896ca875a88a6847fa)
-- **Registro oficial de renovación de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/4853a056963271f65af43cd99bb72c12bc263f265fa768875ab46dcf4c2e0175)
+- **Registro oficial de renovación de credencial:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/42ab5cd3d67ff3c6b54ce513ca9986c199e7f1d353bd01d9285ac0c3b38ca3a5)
+- **Registro oficial de anulación y reactivación controlada:** [Ver anulación](https://stellar.expert/explorer/testnet/tx/cef9bfe8de83e8d9856ec317fc6586dc5824105a6c2e8423535e51af3512cba8) · [Ver reactivación](https://stellar.expert/explorer/testnet/tx/158ac231423babb19d54c44a1974b53ea4d0204682762745058841f1603424c4)
+- **Sello oficial de finalización de curso (atestación institucional):** [Ver sello en línea](https://stellar.expert/explorer/testnet/tx/dbe7f51a4286014b6461b5191c9d78d4dd53f681273d35972d6a43885418966b)
+- **Traspaso seguro de autoridad emisora:** [Ver registro en línea](https://stellar.expert/explorer/testnet/tx/5892053e343447c41006b24ca396d80c5f9bfc3e7c95cb77bb11dc87bb1d3c3e)
 
 ---
 
-**Autoría y Derechos de Autor:**  
-`Copyright © 2026 Elsa Miranda — CEO de MagistraPass. Todos los derechos reservados.`  
+**Equipo, Autoría y Derechos de Autor:**  
+**Pablo Sebastián Gómez — Founder & CTO** · **Elsa Gisela Miranda — Liderazgo Pedagógico y Comunicaciones**  
+`Copyright © 2026 MagistraPass · Elsa Miranda — CEO de MagistraPass. Todos los derechos reservados.`  
 Código abierto para consulta, auditoría y forks con atribución obligatoria. Uso comercial y derechos de marca reservados conforme a [LICENSE](LICENSE) y [NOTICE](NOTICE).
