@@ -152,7 +152,9 @@ flowchart TD
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/98a6b2df4babd562866b95bc527c4c0d4af9129dfb94f1b093cb20434dfc4b1b](https://stellar.expert/explorer/testnet/tx/98a6b2df4babd562866b95bc527c4c0d4af9129dfb94f1b093cb20434dfc4b1b)
 - **Función Pública #4 (`renew_credential_pass`):** Exige `educator.require_auth()`, valida que la credencial exista (`CredentialNotFound`) y esté activa (`CredentialAlreadyRevoked`), incrementa `renewals`, registra `renewed_ledger`, persiste el `CredentialRecord` actualizado, incrementa `TotalRenewed` y emite `CredentialRenewed`.
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/4853a056963271f65af43cd99bb72c12bc263f265fa768875ab46dcf4c2e0175](https://stellar.expert/explorer/testnet/tx/4853a056963271f65af43cd99bb72c12bc263f265fa768875ab46dcf4c2e0175)
-- **Ejecutar Tests Unitarios:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (12 tests aprobados)
+- **Función Pública #5 (`rehabilitate_credential`):** Exige `authority.require_auth()`, valida que la credencial exista (`CredentialNotFound`), verifica que `authority` coincida con el `issuer` almacenado en `CredentialRecord` (`Unauthorized`, configurable una sola vez vía `initialize_issuer` / `DataKey::Issuer`) y que la credencial esté revocada (`CredentialNotRevoked`), restaura `revoked: true -> false` limpiando `revoked_ledger`, incrementa `TotalRehabilitated` y emite `CredentialRehabilitated`.
+- **Ejecutar Tests Unitarios:** `cargo test --manifest-path contracts/magistrapass_credentials/Cargo.toml` (17 tests aprobados)
+- **Compilar WASM Release:** `cargo build --manifest-path contracts/magistrapass_credentials/Cargo.toml --target wasm32v1-none --release`
 
 ## Historial de Versiones (Changelog)
 - **V0.01** — Configuración inicial del repositorio, roadmap para el lanzamiento del 20 de diciembre, `.cursorrules`, `AGENTS.md` y skills alineadas a MagistraPass (alcance estrictamente docente).
@@ -188,6 +190,7 @@ flowchart TD
 - **V0.31** — Refinamiento comercial de `README.md`: enfoque 100% docente orientado al lanzamiento del 20 de diciembre de 2026 y diagrama Mermaid vertical con tipografía ampliada (`18px`) para una lectura clara.
 - **V0.32** — Renovación integral de `MANUAL_DE_USUARIO.md` en lenguaje humano y accesible para cualquier docente sin formación técnica: recorrido visual con las 5 capturas, diagrama explicativo vertical con tipografía ampliada (`18px`), catálogo presencial/virtual, roles Asistente/Organizador, foto retrato opcional, Pase Cultural Docente y enfoque 100% docente alineado al lanzamiento del 20 de diciembre de 2026.
 - **V0.33** — Actualización del posicionamiento central en `README.md` y `MANUAL_DE_USUARIO.md` (validación de cursos docentes en blockchain Stellar que habilita el acceso al marketplace de herramientas didácticas) y corrección de alto contraste y grosor (`3px`, `#38bdf8`) en las flechas de los diagramas Mermaid para visibilidad nítida en modo claro y oscuro de GitHub.
+- **V0.34** — Extensión del ciclo de vida del contrato inteligente Soroban (`contracts/magistrapass_credentials`): incorporación de `issuer: Address` en `CredentialRecord` (inicializado desde `DataKey::Issuer` vía `initialize_issuer` o desde la dirección docente), errores `Unauthorized` y `CredentialNotRevoked`, función pública `rehabilitate_credential` con emisión de `CredentialRehabilitated`, 17 tests unitarios en Rust aprobados y compilación release `wasm32v1-none`.
 
 ## Autoría, Licencia y Derechos de Autor
 - **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**

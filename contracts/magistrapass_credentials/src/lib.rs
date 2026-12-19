@@ -23,16 +23,22 @@ pub enum MagistraPassError {
     ToolkitAlreadyUnlocked = 4,
     /// The credential has already been revoked and is no longer active.
     CredentialAlreadyRevoked = 5,
+    /// Caller is not authorized to perform this issuer action.
+    Unauthorized = 6,
+    /// The credential is currently active and is not revoked.
+    CredentialNotRevoked = 7,
 }
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Credential(Address, Symbol),
+    Issuer,
     TotalIssued,
     TotalToolkitsUnlocked,
     TotalRevoked,
     TotalRenewed,
+    TotalRehabilitated,
 }
 
 #[contracttype]
@@ -47,6 +53,7 @@ pub struct CredentialRecord {
     pub revoked_ledger: Option<u32>,
     pub renewals: u32,
     pub renewed_ledger: Option<u32>,
+    pub issuer: Address,
 }
 
 #[contractevent]
@@ -91,11 +98,38 @@ pub struct CredentialRenewed {
     pub renewed_ledger: u32,
 }
 
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CredentialRehabilitated {
+    #[topic]
+    pub educator: Address,
+    #[topic]
+    pub course_id: Symbol,
+    pub authority: Address,
+    pub rehabilitated_ledger: u32,
+}
+
 #[contract]
 pub struct MagistraPassCredentialsContract;
 
 #[contractimpl]
 impl MagistraPassCredentialsContract {
+    /// Configures the institutional issuer authority for newly claimed credentials (one-time setup).
+    ///
+    /// Enforces:
+    /// 1. `issuer.require_auth()`.
+    /// 2. Rejects overwriting an already-configured issuer (`Unauthorized`).
+    pub fn initialize_issuer(env: Env, issuer: Address) -> Result<Address, MagistraPassError> {
+        issuer.require_auth();
+
+        if env.storage().instance().has(&DataKey::Issuer) {
+            return Err(MagistraPassError::Unauthorized);
+        }
+
+        env.storage().instance().set(&DataKey::Issuer, &issuer);
+        Ok(issuer)
+    }
+
     /// Claims a tamper-proof verifiable educator credential on Stellar Soroban.
     ///
     /// Enforces:
@@ -122,6 +156,11 @@ impl MagistraPassCredentialsContract {
         }
 
         let issued_ledger = env.ledger().sequence();
+        let issuer: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Issuer)
+            .unwrap_or_else(|| educator.clone());
         let record = CredentialRecord {
             educator: educator.clone(),
             course_id: course_id.clone(),
@@ -132,6 +171,7 @@ impl MagistraPassCredentialsContract {
             revoked_ledger: None,
             renewals: 0,
             renewed_ledger: None,
+            issuer,
         };
 
         env.storage().persistent().set(&key, &record);
@@ -312,6 +352,69 @@ impl MagistraPassCredentialsContract {
         Ok(record)
     }
 
+    /// Rehabilitates a revoked verifiable educator credential on Stellar Soroban.
+    ///
+    /// Enforces:
+    /// 1. `authority.require_auth()` so only the signing authority can invoke rehabilitation.
+    /// 2. Credential must exist (`CredentialNotFound`).
+    /// 3. `authority` must match the stored `record.issuer` (`Unauthorized`).
+    /// 4. Credential must currently be revoked (`CredentialNotRevoked`).
+    /// 5. Clears `revoked` and `revoked_ledger`, persists state, increments `TotalRehabilitated`,
+    ///    and publishes `CredentialRehabilitated`.
+    pub fn rehabilitate_credential(
+        env: Env,
+        authority: Address,
+        educator: Address,
+        course_id: Symbol,
+    ) -> Result<CredentialRecord, MagistraPassError> {
+        authority.require_auth();
+
+        let key = DataKey::Credential(educator.clone(), course_id.clone());
+        let mut record: CredentialRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(MagistraPassError::CredentialNotFound)?;
+
+        if authority != record.issuer {
+            return Err(MagistraPassError::Unauthorized);
+        }
+
+        if !record.revoked {
+            return Err(MagistraPassError::CredentialNotRevoked);
+        }
+
+        let rehabilitated_ledger = env.ledger().sequence();
+        record.revoked = false;
+        record.revoked_ledger = None;
+
+        env.storage().persistent().set(&key, &record);
+
+        let rehabilitated_total: u32 = env
+            .storage()
+            .instance()
+            .get(&DataKey::TotalRehabilitated)
+            .unwrap_or(0);
+        env.storage()
+            .instance()
+            .set(&DataKey::TotalRehabilitated, &(rehabilitated_total + 1));
+
+        CredentialRehabilitated {
+            educator,
+            course_id,
+            authority,
+            rehabilitated_ledger,
+        }
+        .publish(&env);
+
+        Ok(record)
+    }
+
+    /// Returns the configured institutional issuer authority, if initialized.
+    pub fn issuer(env: Env) -> Option<Address> {
+        env.storage().instance().get(&DataKey::Issuer)
+    }
+
     /// Public zero-integration verification lookup for institutions and cultural passes.
     pub fn verify_credential(
         env: Env,
@@ -343,6 +446,14 @@ impl MagistraPassCredentialsContract {
         env.storage()
             .instance()
             .get(&DataKey::TotalRenewed)
+            .unwrap_or(0)
+    }
+
+    /// Returns total verifiable credential rehabilitations executed by this contract.
+    pub fn total_rehabilitated(env: Env) -> u32 {
+        env.storage()
+            .instance()
+            .get(&DataKey::TotalRehabilitated)
             .unwrap_or(0)
     }
 }
