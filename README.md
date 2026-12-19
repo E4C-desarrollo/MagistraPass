@@ -119,7 +119,7 @@ flowchart TD
     UI["MagistraPass Web App\nmagistrapass.vercel.app"]
     Pollar["Pollar SDK\nAcceso, Pagos y Billetera\n(Cero claves privadas en app/DB)"]
     API["API Serverless\n/api/stellar/* · /api/rates/bna · /api/assistant"]
-    Soroban["Validación en Blockchain Stellar (Soroban Testnet)\nCBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54"]
+    Soroban["Validación en Blockchain Stellar (Soroban Testnet)\nCA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M"]
     RPC["Stellar Horizon y Soroban RPC\nVerificación Pública y QR"]
     Supa["Supabase (RLS)\nProgreso, Validación y Acceso al Marketplace\n(Alcance 100% docente)"]
     Market["Marketplace de Herramientas Didácticas\nRúbricas, Secuencias y Prompts de IA"]
@@ -142,7 +142,7 @@ flowchart TD
 
 ## Contrato Inteligente Soroban (Stellar Testnet)
 - **Ruta del Contrato:** `contracts/magistrapass_credentials/` (`src/lib.rs` + tests unitarios en `src/test.rs`)
-- **Contract ID en Testnet:** `CBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54`
+- **Contract ID en Testnet:** `CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M`
 - **Transacción de Despliegue:** [https://stellar.expert/explorer/testnet/tx/1159ff90d4e1876f47155bfacefef840306f90fc766133d2eb9d1f8ef68fbefc](https://stellar.expert/explorer/testnet/tx/1159ff90d4e1876f47155bfacefef840306f90fc766133d2eb9d1f8ef68fbefc)
 - **Inicialización de Emisor (`initialize_issuer`):** Configura por única vez `DataKey::Issuer` con `issuer.require_auth()`.
   - **Invocación en Testnet (`stellar.expert`):** [https://stellar.expert/explorer/testnet/tx/81f81e7fcde958dd014cdd1d4c99061334815c1103b6f04b78b02ad10415cd06](https://stellar.expert/explorer/testnet/tx/81f81e7fcde958dd014cdd1d4c99061334815c1103b6f04b78b02ad10415cd06)
