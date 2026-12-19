@@ -1634,11 +1634,11 @@ export default function App() {
 
       <footer className="border-t border-slate-800/80 bg-surface/50 px-4 py-5 text-center text-xs text-slate-400">
         <p className="font-medium text-slate-300">
-          © 2026 MagistraPass · Autoría: Elsa Miranda — CEO de MagistraPass · Todos los derechos
-          reservados
+          © 2026 MagistraPass · Pablo Sebastián Gómez — Founder &amp; CTO · Elsa Gisela Miranda —
+          Liderazgo Pedagógico y Comunicaciones · Todos los derechos reservados
         </p>
         <p className="mt-1 text-[11px] text-slate-500">
-          Plataforma exclusiva para docentes activos ·{' '}
+          Plataforma exclusiva para docentes activos (+18) ·{' '}
           {isSupabaseConfigured()
             ? 'Persistencia sincronizada con Supabase RLS (sin claves privadas)'
             : 'Progreso guardado automáticamente en este navegador · Listo para Supabase RLS'}
