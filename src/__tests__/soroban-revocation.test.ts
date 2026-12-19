@@ -91,8 +91,8 @@ describe('Soroban credential revocation client helper', () => {
     expect(result.transactionHash).toBe('a'.repeat(64));
   });
 
-  it('aligns active Soroban Testnet defaults to CBWCUPZ3... and keeps footer leadership attribution accurate', () => {
-    const ACTIVE_CONTRACT_ID = 'CBWCUPZ3TWO2IT6CKIBAVLYJCCHX57GB3VMP7EGTK5FNRV4CDZXDWK54';
+  it('aligns active Soroban Testnet defaults to CA3CL3... and keeps footer leadership attribution accurate', () => {
+    const ACTIVE_CONTRACT_ID = 'CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M';
     const STALE_CONTRACT_ID = 'CDI5MLOUJOERF6UN5GJPOEHPU4JKRJSXGS4MADG3XFDRJ76G264VLKK2';
 
     expect(SOROBAN_CREDENTIALS_CONTRACT_ID).toBe(ACTIVE_CONTRACT_ID);
