@@ -616,10 +616,10 @@ export default function App() {
               type="button"
               onClick={() => setGuideModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E2E5C] bg-canvas px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-brandGold-400/40 hover:bg-surfaceAlt hover:text-white"
-              title="Abrir guía paso a paso"
+              title="Abrir Centro de Ayuda y temas frecuentes"
             >
               <HelpCircle className="h-4 w-4 text-brandGold-400" />
-              <span className="hidden sm:inline">Guía</span>
+              <span className="hidden sm:inline">Ayuda</span>
             </button>
 
             <FreighterWalletButton />
@@ -1692,15 +1692,25 @@ export default function App() {
       />
 
       <footer className="border-t border-[#1E2E5C]/80 bg-surface/60 px-4 py-6 text-center text-xs text-slate-400">
-        <div className="mb-2.5 flex items-center justify-center gap-2">
-          <img
-            src="/logo.jpeg"
-            alt="MagistraPass"
-            className="h-7 w-7 rounded-lg object-cover ring-1 ring-brandCyan-400/30"
-          />
-          <span className="text-sm font-bold tracking-tight text-ink">
-            Magistra<span className="text-brandGold-400">Pass</span>
-          </span>
+        <div className="mb-2.5 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex items-center gap-2">
+            <img
+              src="/logo.jpeg"
+              alt="MagistraPass"
+              className="h-7 w-7 rounded-lg object-cover ring-1 ring-brandCyan-400/30"
+            />
+            <span className="text-sm font-bold tracking-tight text-ink">
+              Magistra<span className="text-brandGold-400">Pass</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setGuideModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-brandGold-400/30 bg-brandGold-400/10 px-3 py-1 text-xs font-semibold text-brandGold-300 transition hover:bg-brandGold-400/20"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+            Centro de Ayuda
+          </button>
         </div>
         <p className="font-medium text-slate-300">
           © 2026 MagistraPass · Pablo Sebastián Gómez — Founder &amp; CTO · Elsa Gisela Miranda —
