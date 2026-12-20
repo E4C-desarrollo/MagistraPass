@@ -1,6 +1,27 @@
-# MagistraPass
+# MagistraPass — Lanzamiento V3.0 (Misión 10 · "Lanzalo")
 
-**Plataforma de validación de cursos docentes por medio de blockchain en Stellar, que permite a los docentes acceder luego a un marketplace de herramientas didácticas.**
+**Plataforma de validación de cursos docentes por medio de blockchain en Stellar, que permite a docentes activos acceder luego a un marketplace de herramientas didácticas.**
+
+> **Liderazgo del Proyecto:** **Elsa Gisela Miranda** (CEO de MagistraPass — Liderazgo de Producto, Estrategia Pedagógica y Comunicaciones), con colaboración y soporte técnico de **Pablo Sebastián Gómez** (Arquitectura y Desarrollo Técnico).
+
+## Resumen de Lanzamiento — V3.0
+
+### (a) ¿Qué es MagistraPass?
+MagistraPass es una plataforma diseñada exclusivamente para **docentes activos** que valida la finalización de cursos prácticos de formación mediante **credenciales verificables on-chain en Stellar (Soroban)** — reemplazando PDFs estáticos por un enlace público y un código QR comprobables en segundos. Una vez validada su formación, el docente desbloquea automáticamente un **marketplace de herramientas didácticas** listas para usar en clase (rúbricas, secuencias didácticas y workflows de IA), acompañado paso a paso por un asistente de IA contextual.
+
+### (b) ¿Cómo se usa?
+1. **Ingreso y checkout sin fricción (Pollar):** El docente inicia sesión (eligiendo su rol inicial de *Asistente* u *Organizador*) y adquiere su curso en el catálogo con precios en ARS y conversión en vivo a USDC (Stellar), sin gestionar frases semilla ni exponer claves privadas en el navegador ni en Supabase.
+2. **Cursada guiada con Asistente IA:** Completa los módulos del curso (en modalidad virtual o presencial con ticket QR de acreditación de un solo uso) con acompañamiento contextual del Asistente Docente IA.
+3. **Emisión y ciclo de vida de la credencial en Stellar:** Al finalizar el recorrido, emite su credencial verificable en Stellar Testnet respaldada por el contrato inteligente en Soroban (emisión, desbloqueo, renovación, revocación, rehabilitación institucional y atestación de finalización) y obtiene su enlace público y código QR.
+4. **Desbloqueo del Toolkit y Pase Cultural Docente:** Con la misma billetera utilizada en el checkout, accede de inmediato al toolkit de aula y al Pase Cultural Docente verificable por QR sin integraciones previas.
+
+### (c) Demo en Vivo
+- **URL de Producción (Vercel):** [https://magistrapass.vercel.app](https://magistrapass.vercel.app)
+
+### (d) Manual de Usuario
+- **Manual de Usuario (Español):** [MANUAL_DE_USUARIO.md](./MANUAL_DE_USUARIO.md)
+
+> **Garantía de Seguridad y Privacidad (V3.0):** Cero claves privadas, frases semilla o secretos almacenados en el cliente o en Supabase. La autenticación, los pagos y la custodia de billetera se delegan estrictamente a **Pollar**, mientras que Supabase opera con Row-Level Security (RLS) almacenando únicamente metadatos docentes, progreso, permisos del toolkit y direcciones públicas / hashes de transacciones en Stellar.
 
 ## El Problema
 Los docentes invierten tiempo y dinero en capacitaciones que terminan en PDFs estáticos o certificados guardados localmente en un dispositivo. Si el equipo falla, se reemplaza o una institución necesita comprobar su autenticidad, el archivo pierde valor práctico y no ofrece ninguna utilidad posterior.
@@ -16,7 +37,7 @@ Para el **lanzamiento comercial del domingo 20 de diciembre de 2026**, presentam
 4. **Utilidad Post-Checkout de la Billetera (Desbloqueo del Toolkit):** La misma billetera utilizada en el checkout desbloquea un toolkit de aula curado (rúbricas, plantillas de secuencias didácticas y prompts de IA) inmediatamente después de emitir la credencial.
 
 ## Equipo y Trayectoria
-Construido por un equipo de 2 personas que combina más de 20 años de experiencia en arquitectura de software/sistemas y estrategia pedagógica, con **más de 1 año de experiencia práctica promoviendo IA y blockchain en escuelas a través de E4C**. MagistraPass opera exclusivamente para docentes activos bajo un modelo B2C/B2B2C orientado a la rentabilidad a corto plazo.
+Liderado por **Elsa Gisela Miranda** (CEO de MagistraPass — estrategia pedagógica, producto y comunicaciones) junto a **Pablo Sebastián Gómez** en rol de colaboración y soporte técnico en arquitectura de software y sistemas, combinando más de 20 años de experiencia y **más de 1 año promoviendo IA y blockchain en escuelas a través de E4C**. MagistraPass opera exclusivamente para docentes activos bajo un modelo B2C/B2B2C orientado a la rentabilidad a corto plazo.
 
 ## Hoja de Ruta (Roadmap)
 - **Fase 1 (Lanzamiento — 20 de diciembre):** Acceso y checkout docente vía Pollar, guía contextual de IA, credenciales verificables en Stellar y desbloqueo de toolkit de aula.
@@ -206,8 +227,10 @@ flowchart TD
 - **V0.37** — Resolución de Issue #1 (`fix/mission-09-polish` / PR #2): alineación unificada del Contract ID activo en Stellar Testnet a `CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M` en `src/services/stellar.ts`, `api/stellar/revoke-credential.ts`, `.env.example` y `README.md` (eliminando fallbacks obsoletos), actualización de atribución institucional en el pie de página (`src/App.tsx`: Pablo Sebastián Gómez — Founder & CTO · Elsa Gisela Miranda — Liderazgo Pedagógico y Comunicaciones · alcance exclusivo `docentes activos (+18)` sin PII de alumnos ni claves privadas), test de regresión en `src/__tests__/soroban-revocation.test.ts` (34 tests Vitest + 23 tests Rust aprobados), configuración de `SOROBAN_CREDENTIALS_CONTRACT_ID` y `VITE_SOROBAN_CREDENTIALS_CONTRACT_ID` en Vercel (Production y Preview) y redeploy sin caché verificado en producción (`https://magistrapass.vercel.app`).
 - **V0.38** — Actualización de `MANUAL_DE_USUARIO.md` en lenguaje humano y accesible explicando el ciclo de vida completo de la credencial (renovación, anulación, reactivación institucional, sello oficial de finalización de curso y continuidad de autoridad emisora), confirmación explícita de alcance exclusivo para docentes activos (+18) sin datos de alumnos, atribución institucional actualizada y enlaces en vivo de verificación en Stellar Testnet.
 - **V0.39** — Auditoría integral de UI/UX y accesibilidad para lenguaje claro y comprensión inmediata: eliminación de tecnicismos en Verificación Pública (`src/App.tsx`), sincronización de nombres de botones y cierre con `Esc`/fondo en la Guía Rápida (`src/components/UserGuideModal.tsx`), claridad de acceso y alcance `+18` en Hero (`src/components/HeroSection.tsx`), enlace "Saltar al contenido principal", `aria-current="page"` en navegación y `aria-live="polite"` + etiquetas accesibles en el Asistente IA (`src/components/AIAssistantPanel.tsx`).
+- **V3.0** — Lanzamiento oficial **Misión 10 ("Lanzalo")** liderado por **Elsa Gisela Miranda** con colaboración técnica de **Pablo Sebastián Gómez**: incorporación del resumen ejecutivo V3.0 al inicio de `README.md` (qué es, cómo se usa, demo en vivo en `https://magistrapass.vercel.app` y enlace al Manual de Usuario), preservando el modelo de cero claves privadas/semillas en cliente o Supabase, enfoque exclusivo para docentes activos y toda la evidencia verificable de auditoría en Stellar/Soroban Testnet (`CA3CL3GBA4CMS4RAZ4HLAGCLU22EEZF4BG3ZDBRFR4CWOQF6Z3VBHV6M`, `attest_course_completion` `dbe7f51a4286014b6461b5191c9d78d4dd53f681273d35972d6a43885418966b`) junto con los resultados aprobados de Vitest y Rust.
 
 ## Autoría, Licencia y Derechos de Autor
-- **Autora y Titular de Derechos:** **Elsa Miranda — CEO de MagistraPass**
+- **Autora, Liderazgo y Titular de Derechos:** **Elsa Gisela Miranda — CEO de MagistraPass**
+- **Colaboración y Soporte Técnico:** **Pablo Sebastián Gómez**
 - **Licencia:** Código abierto para inspección y forks no comerciales con atribución — todos los derechos comerciales, de marca y pedagógicos reservados. Consultar [LICENSE](LICENSE) y [NOTICE](NOTICE) para conocer los términos completos.
-- `Copyright © 2026 Elsa Miranda — CEO de MagistraPass. Todos los derechos reservados.`
+- `Copyright © 2026 Elsa Gisela Miranda — CEO de MagistraPass. Todos los derechos reservados.`
