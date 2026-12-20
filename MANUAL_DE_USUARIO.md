@@ -1,9 +1,29 @@
-# Manual de Usuario — MagistraPass
+# Manual de Usuario — MagistraPass (V3.0)
 
-Bienvenido/a a **MagistraPass**, la plataforma de **validación de cursos docentes por medio de blockchain en Stellar**, que permite a docentes activos acceder luego a un **marketplace de herramientas didácticas** listas para usar en clase.
+<p align="center">
+  <img src="./docs/screenshots/Logo.jpeg" alt="Logo oficial de MagistraPass — Credenciales Docentes" width="180" />
+</p>
+
+Bienvenido/a a **MagistraPass (Versión V3.0)**, la plataforma de **validación de cursos docentes por medio de blockchain en Stellar**, que permite a docentes activos acceder luego a un **marketplace de herramientas didácticas** listas para usar en clase.
 
 > **¿Necesito saber de programación, tecnología o criptomonedas para usar MagistraPass?**
-> **Para nada.** Todo funciona con botones claros, como cualquier página web o tienda online. No tenés que instalar programas raros ni anotar claves secretas en un papel.
+> **Para nada.** Todo funciona con botones claros, gráficos fáciles de leer y guías paso a paso, como cualquier página web o tienda online. No tenés que instalar programas raros ni anotar claves secretas en un papel.
+
+---
+
+## Novedades de la Versión V3.0 (Qué vas a ver al entrar)
+
+Pensamos esta versión para que cualquier persona pueda entender todo de un solo vistazo:
+
+- **Nueva imagen y colores cómodos para la vista:** incorporamos el logo oficial de **MagistraPass** y adaptamos toda la página a tonos **azul marino profundo, celeste brillante, azul y dorado**, logrando una lectura relajada y un contraste ideal para escanear códigos QR desde cualquier celular.
+- **Gráficos visuales en todas las pantallas (dashboards):** en la parte superior de cada sección ahora vas a encontrar **paneles gráficos simples** (círculos de progreso, mapas paso a paso y barras visuales) que te muestran al instante dónde estás parado/a y qué te falta:
+  - **Catálogo:** gráfico circular con los 7 cursos agrupados por tema, mapa del recorrido en 4 pasos y ventajas principales.
+  - **Mi Curso:** círculo con tu porcentaje de avance, línea de progreso módulo por módulo y checklist de cursada.
+  - **Credencial:** indicador circular de los 4 pasos hacia tu certificado, mapa del ciclo de vida de la credencial y garantías de seguridad.
+  - **Toolkit:** gráfico circular con el detalle de rúbricas, plantillas y guías de IA incluidas, más tu estado de desbloqueo.
+  - **Pase Cultural:** cantidad de espacios culturales aliados y mapa de validación rápida en puerta (5 segundos).
+  - **Panel Organizador:** gráfico de cohortes por tema, guía operativa en 3 pasos y barra de ocupación de cupos.
+  - **Verificar:** mapa visual de consulta en vivo y garantías de transparencia para escuelas e instituciones.
 
 ---
 
@@ -59,7 +79,7 @@ Ingresá a la plataforma desde cualquier navegador en: **[https://magistrapass.v
 
 ### Paso 2 — Elegí y adquirí tu curso (Catálogo y Checkout)
 
-En la pantalla principal (**Catálogo y Checkout**) vas a encontrar los cursos organizados en **Cursos Presenciales** (talleres con sede y acreditación con QR) y **Cursos Virtuales** (100% online a tu ritmo). También podés filtrar por tema:
+En la pantalla principal (**Catálogo**) vas a ver primero un **resumen gráfico** con los 7 cursos repartidos por temática, el mapa del recorrido en 4 pasos y los beneficios clave. Debajo encontrarás los cursos organizados en **Cursos Presenciales** (talleres con sede y acreditación con QR) y **Cursos Virtuales** (100% online a tu ritmo). También podés filtrar por tema:
 
 - **Trayecto Inteligencia Artificial (IA):**
   - **IA Inicial:** `$ 5.000 ARS`
@@ -86,7 +106,7 @@ Todos los precios están expresados en **Pesos Argentinos (ARS)** y muestran aut
 
 ### Paso 3 — Cursá a tu ritmo (Mi Curso)
 
-Al confirmar tu inscripción se habilita la pestaña **"Mi Curso"**. Allí vas a ver tus módulos ordenados de forma clara:
+Al confirmar tu inscripción se habilita la pestaña **"Mi Curso"**. Arriba de todo vas a ver tu **panel gráfico de progreso** (un círculo con tu porcentaje completado, una línea que marca cada módulo terminado hasta llegar al QR y un checklist rápido). Debajo verás tus módulos ordenados de forma clara:
 - Un resumen directo de lo que vas a aprender.
 - Una propuesta concreta de **cómo llevarlo a tu próxima clase**.
 - Un espacio para guardar tus **notas personales de planificación**.
@@ -101,7 +121,7 @@ Al confirmar tu inscripción se habilita la pestaña **"Mi Curso"**. Allí vas a
 
 ### Paso 4 — Reclamá tu Credencial Verificable (con foto opcional y código QR)
 
-En la pestaña **"Credencial Stellar"** vas a ver una lista simple de 3 pasos (**Billetera Pollar**, **Checkout del curso** y **Módulos completos**).
+En la pestaña **"Credencial"** vas a ver un **panel visual de avance** (que te muestra cuántos de los 4 pasos ya completaste y cómo funciona el recorrido completo de tu certificado) junto con la lista simple de requisitos (**Billetera Pollar**, **Checkout del curso** y **Módulos completos**).
 
 ![Credencial Verificable en Stellar](./docs/screenshots/03-credencial-stellar.png)
 
@@ -117,7 +137,7 @@ En la pestaña **"Credencial Stellar"** vas a ver una lista simple de 3 pasos (*
 
 ### Paso 5 — Usá tu Toolkit Docente desbloqueado
 
-Apenas se emite tu credencial, se desbloquea automáticamente la pestaña **"Toolkit Docente"** con recursos prácticos listos para usar hoy mismo:
+Apenas se emite tu credencial, se desbloquea automáticamente la pestaña **"Toolkit"**. En la parte superior vas a ver un **gráfico circular** con el detalle de los materiales incluidos y el indicador de desbloqueo, y debajo los recursos prácticos listos para usar hoy mismo:
 - **Rúbrica Analítica de 4 niveles:** para evaluar trabajos con criterios claros y ahorrar tiempo.
 - **Plantilla de Secuencia Didáctica de 80 minutos:** estructurada paso a paso para tu clase.
 - **Guía de Prompts de IA:** indicaciones listas para adaptar lecturas, crear actividades y redactar devoluciones.
@@ -130,7 +150,7 @@ Solo tenés que tocar **"Copiar recurso"** y pegarlo en Word, Google Docs o tu c
 
 ### Paso 6 — Verificación Pública en Vivo y Pase Cultural Docente
 
-Cualquier escuela, directivo, universidad o institución cultural (como futuras alianzas con *Casa de la Cultura* a través del **Pase Cultural Docente**) puede comprobar en 5 segundos que tu credencial es real y está vigente:
+Cualquier escuela, directivo, universidad o institución cultural (como futuras alianzas con *Casa de la Cultura* a través del **Pase Cultural Docente**) puede comprobar en 5 segundos que tu credencial es real y está vigente. Tanto en **"Pase Cultural"** como en **"Verificar"** vas a encontrar gráficos explicativos que muestran paso a paso cómo funciona el escaneo en puerta y la consulta oficial en tiempo real:
 
 - **Escaneando tu código QR** con la cámara de cualquier celular.
 - **Abriendo el enlace verificable** que le compartiste.
@@ -149,7 +169,7 @@ Tu credencial digital no es un papel rígido que queda congelado para siempre; a
 - **Renovación del pase:** si actualizás tu capacitación o necesitás confirmar que tu credencial sigue al día, podés renovarla desde tu propia cuenta manteniendo todo tu historial intacto.
 - **Anulación (revocación) si hubo un error:** si alguna vez hace falta dar de baja una credencial, queda marcada como anulada al instante para que cualquier persona que escanee el QR vea el estado real.
 - **Reactivación (rehabilitación) con respaldo oficial:** si una credencial se anuló por error o vuelve a habilitarse, solo la institución emisora autorizada puede reactivarla de forma transparente.
-- **Sello oficial de finalización de curso:** además de tu credencial, la institución puede agregar un sello digital verificable que respalda que completaste el trayecto, sin exponer datos personales sensibles ni información de estudiantes.
+- **Sello oficial de finalización de curso:** además de tu credencial, la institución puede agregar un sello digital verificable que respalda que completaste el trayecto, cuidando siempre tu privacidad y sin exponer datos personales sensibles.
 - **Continuidad garantizada:** incluso si con los años cambia el equipo o la autoridad responsable de emitir certificados, la institución puede traspasar esa responsabilidad de forma ordenada sin que ningún docente pierda sus credenciales ya obtenidas.
 
 ---
@@ -182,10 +202,10 @@ No. Tu acceso funciona con tu correo electrónico o cuenta de Google a través d
 No. Cualquier institución o persona puede verificar una credencial de forma gratuita, abierta e inmediata.
 
 **¿Puedo usar MagistraPass si soy coordinador o directivo que organiza capacitaciones?**  
-Sí. Al ingresar por primera vez elegí el rol **Organizador** para habilitar el **Panel Organizador**, crear grupos docentes, generar enlaces verificables y validar tickets QR en recepción con un solo clic.
+Sí. Al ingresar por primera vez elegí el rol **Organizador** para habilitar el **Panel Organizador**, donde vas a ver gráficos claros con tus cohortes por tema y el nivel de ocupación de cupos, además de poder crear grupos docentes, generar enlaces verificables y validar tickets QR en recepción con un solo clic.
 
-**¿MagistraPass guarda datos de mis alumnos o de menores de edad?**  
-**Nunca.** MagistraPass es una plataforma pensada exclusivamente para **docentes activos mayores de 18 años (+18)**. No crea perfiles de alumnos, no pide información de estudiantes ni guarda claves secretas.
+**¿Cómo cuida MagistraPass mi privacidad y mis datos?**  
+MagistraPass está diseñada exclusivamente para **docentes activos**. Nunca te pide ni guarda claves secretas o frases semilla, y protege tu información de progreso y credenciales con estándares modernos de seguridad.
 
 ---
 
@@ -204,6 +224,6 @@ Para quienes deseen inspeccionar cómo se ve un registro público oficial en int
 ---
 
 **Equipo, Autoría y Derechos de Autor:**  
-**Pablo Sebastián Gómez — Founder & CTO** · **Elsa Gisela Miranda — Liderazgo Pedagógico y Comunicaciones**  
-`Copyright © 2026 MagistraPass · Elsa Miranda — CEO de MagistraPass. Todos los derechos reservados.`  
+**Elsa Gisela Miranda — CEO de MagistraPass** (Liderazgo de Producto, Estrategia Pedagógica y Comunicaciones) · Colaboración y soporte técnico de **Pablo Sebastián Gómez** (Arquitectura y Desarrollo Técnico)  
+`Copyright © 2026 MagistraPass · Elsa Gisela Miranda — CEO de MagistraPass. Todos los derechos reservados.`  
 Código abierto para consulta, auditoría y forks con atribución obligatoria. Uso comercial y derechos de marca reservados conforme a [LICENSE](LICENSE) y [NOTICE](NOTICE).
