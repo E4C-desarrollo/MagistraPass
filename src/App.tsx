@@ -25,6 +25,7 @@ import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CourseCard } from './components/CourseCard';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { CulturalPassCard } from './components/CulturalPassCard';
+import { EducatorImpactGraphics } from './components/EducatorImpactGraphics';
 import { EducatorPhotoUploader } from './components/EducatorPhotoUploader';
 import { FreighterWalletButton } from './components/FreighterWalletButton';
 import { HeroSection } from './components/HeroSection';
@@ -706,6 +707,8 @@ export default function App() {
                 onNavigate={setRoute}
                 onOpenAssistant={() => setAssistantOpen(true)}
               />
+
+              <EducatorImpactGraphics courses={FEATURED_COURSES} />
 
               <section id="catalogo-cursos" className="scroll-mt-24 space-y-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">

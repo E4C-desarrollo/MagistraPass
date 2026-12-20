@@ -48,23 +48,62 @@ export function HeroSection({
         aria-hidden="true"
       />
 
+      {/* Subtle SVG constellation & orbital arc graphic */}
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        viewBox="0 0 900 420"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="hero-orbit-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.45" />
+            <stop offset="55%" stopColor="#2B7FFF" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#F7C948" stopOpacity="0.35" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="730"
+          cy="140"
+          rx="270"
+          ry="135"
+          transform="rotate(-14 730 140)"
+          stroke="url(#hero-orbit-cyan)"
+          strokeWidth="1.2"
+          strokeDasharray="4 6"
+        />
+        <ellipse
+          cx="730"
+          cy="140"
+          rx="190"
+          ry="88"
+          transform="rotate(-14 730 140)"
+          stroke="#22D3EE"
+          strokeOpacity="0.18"
+          strokeWidth="1"
+        />
+        <path
+          d="M 40 340 Q 260 250 470 315 T 870 255"
+          stroke="url(#hero-orbit-cyan)"
+          strokeWidth="1.2"
+        />
+        <circle cx="470" cy="315" r="3" fill="#22D3EE" fillOpacity="0.7" />
+        <circle cx="615" cy="72" r="3.5" fill="#F7C948" fillOpacity="0.75" />
+        <circle cx="835" cy="210" r="2.5" fill="#22D3EE" fillOpacity="0.65" />
+        <path
+          d="M 548 56 L 551 64 L 559 67 L 551 70 L 548 78 L 545 70 L 537 67 L 545 64 Z"
+          fill="#F7C948"
+          fillOpacity="0.55"
+        />
+      </svg>
+
       <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
         {/* Left: Teacher-first value proposition */}
         <div>
-          <div className="mb-5 inline-flex items-center gap-3 rounded-2xl border border-[#1E2E5C] bg-canvas/80 px-3.5 py-2 shadow-inner shadow-black/30">
-            <img
-              src="/logo.jpeg"
-              alt="MagistraPass — Credenciales Docentes"
-              className="h-10 w-10 rounded-xl object-cover ring-1 ring-brandGold-400/35"
-            />
-            <div className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-ink">
-                Magistra<span className="text-brandGold-400">Pass</span>
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-brandCyan-300/90">
-                Credenciales Docentes en Stellar
-              </span>
-            </div>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brandCyan-400/30 bg-brandCyan-400/10 px-3.5 py-1 text-xs font-semibold text-brandCyan-300">
+            <Sparkles className="h-3.5 w-3.5 text-brandGold-400" />
+            <span>Credenciales docentes verificables en Stellar</span>
           </div>
 
           <h1 className="font-serif text-3xl font-medium leading-[1.12] tracking-tight text-ink sm:text-5xl">
@@ -167,6 +206,17 @@ export function HeroSection({
             </div>
 
             <div className="space-y-2.5 p-4">
+              {/* Visual on-chain readiness bar */}
+              <div className="rounded-xl border border-[#1E2E5C] bg-surface/80 px-3 py-2">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-slate-300">Respaldo on-chain Stellar</span>
+                  <span className="font-mono font-semibold text-brandCyan-300">100% activo</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-canvas">
+                  <div className="h-full w-full rounded-full bg-gradient-to-r from-brandCyan-400 via-cobalt-500 to-brandGold-400" />
+                </div>
+              </div>
+
               <p className="text-[11px] font-medium text-slate-400">
                 Al completar tu curso, desbloqueás automáticamente:
               </p>
