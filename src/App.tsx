@@ -25,6 +25,13 @@ import { AIAssistantPanel } from './components/AIAssistantPanel';
 import { CourseCard } from './components/CourseCard';
 import { CredentialPassCard } from './components/CredentialPassCard';
 import { CulturalPassCard } from './components/CulturalPassCard';
+import {
+  CourseProgressGraphics,
+  CredentialLifecycleGraphics,
+  CulturalPassGraphics,
+  ToolkitUtilityGraphics,
+  VerificationNetworkGraphics,
+} from './components/DashboardVisualGraphics';
 import { EducatorImpactGraphics } from './components/EducatorImpactGraphics';
 import { EducatorPhotoUploader } from './components/EducatorPhotoUploader';
 import { FreighterWalletButton } from './components/FreighterWalletButton';
@@ -855,6 +862,13 @@ export default function App() {
           {/* ROUTE 2: COURSE PLAYER */}
           {route === 'course' && (
             <section className="space-y-5">
+              <CourseProgressGraphics
+                course={activeCourse}
+                completedCount={completedCount}
+                coursePurchased={coursePurchased}
+                hasCredential={Boolean(credential)}
+              />
+
               {coursePurchased && receipt?.checkInTicket && (() => {
                 const redeemedAt = getCheckInRedeemedAt(receipt.checkInTicket.ticketId);
                 const syncedTicket: InPersonCheckInTicket = redeemedAt
@@ -1011,7 +1025,14 @@ export default function App() {
           {/* ROUTE 3: STELLAR VERIFIABLE CREDENTIAL */}
           {route === 'credential' && (
             <section className="space-y-5">
-              <div className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+              <CredentialLifecycleGraphics
+                hasSession={Boolean(session)}
+                coursePurchased={coursePurchased}
+                courseCompleted={completedCount === activeCourse.modules.length}
+                credential={credential}
+              />
+
+              <div className="rounded-2xl border border-[#1E2E5C]/80 bg-surface p-6 shadow-lg shadow-black/20">
                 <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
                   Credencial Verificable
                 </h1>
@@ -1131,7 +1152,12 @@ export default function App() {
 
           {/* ROUTE 4: POST-CHECKOUT WALLET UTILITY (TOOLKIT UNLOCK) */}
           {route === 'toolkit' && (
-            <section className="rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+            <div className="space-y-5">
+              <ToolkitUtilityGraphics
+                resources={CLASSROOM_TOOLKIT_RESOURCES}
+                unlocked={toolkitUnlocked}
+              />
+              <section className="rounded-2xl border border-[#1E2E5C]/80 bg-surface p-6 shadow-lg shadow-black/20">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h1 className="font-serif text-2xl font-medium text-slate-50 sm:text-3xl">
@@ -1264,12 +1290,18 @@ export default function App() {
                   })}
                 </div>
               )}
-            </section>
+              </section>
+            </div>
           )}
 
           {/* ROUTE 5: EDUCATOR CULTURAL PASS (FUTURE 1 — ZERO-INTEGRATION QR FOR CULTURAL ALLIANCES) */}
           {route === 'cultural-pass' && (
-            <section className="space-y-6 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+            <div className="space-y-5">
+              <CulturalPassGraphics
+                partners={CULTURAL_ALLIANCE_PARTNERS}
+                isActive={Boolean(culturalPass)}
+              />
+              <section className="space-y-6 rounded-2xl border border-[#1E2E5C]/80 bg-surface p-6 shadow-lg shadow-black/20">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
@@ -1372,7 +1404,8 @@ export default function App() {
                   ))}
                 </div>
               </div>
-            </section>
+              </section>
+            </div>
           )}
 
           {/* ROUTE 7: ORGANIZER PANEL (ONLY FOR ORGANIZADOR ROLE) */}
@@ -1390,7 +1423,12 @@ export default function App() {
 
           {/* ROUTE 6: PUBLIC ZERO-INTEGRATION QR / LINK VERIFICATION (LIVE STELLAR HORIZON) */}
           {route === 'verify' && (
-            <section className="space-y-5 rounded-2xl border border-slate-800 bg-surface p-6 shadow-lg shadow-black/20">
+            <div className="space-y-5">
+              <VerificationNetworkGraphics
+                hasLiveResult={Boolean(liveVerification)}
+                isVerified={Boolean(liveVerification?.verified)}
+              />
+              <section className="space-y-5 rounded-2xl border border-[#1E2E5C]/80 bg-surface p-6 shadow-lg shadow-black/20">
               {pendingCheckIn && (() => {
                 const matchedCourse = FEATURED_COURSES.find((c) => c.id === pendingCheckIn.courseId);
                 const alreadyUsedAt = getCheckInRedeemedAt(pendingCheckIn.ticketId);
@@ -1602,7 +1640,8 @@ export default function App() {
                   </button>
                 </div>
               )}
-            </section>
+              </section>
+            </div>
           )}
         </div>
       </main>

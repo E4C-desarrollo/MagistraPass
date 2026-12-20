@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { createOrganizerCohort } from '../services/organizer';
 import type { CourseTrack, EducatorSession, OrganizerCohort } from '../types/magistrapass';
+import { OrganizerAnalyticsGraphics } from './DashboardVisualGraphics';
 
 interface OrganizerPanelProps {
   session: EducatorSession;
@@ -75,7 +76,9 @@ export function OrganizerPanel({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-2xl border border-amber-400/25 bg-surface p-6 shadow-lg shadow-black/20">
+      <OrganizerAnalyticsGraphics cohorts={cohorts} />
+
+      <div className="rounded-2xl border border-brandGold-400/25 bg-surface p-6 shadow-lg shadow-black/20">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-300/25">
