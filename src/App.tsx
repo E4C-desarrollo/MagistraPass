@@ -555,17 +555,26 @@ export default function App() {
         Saltar al contenido principal
       </a>
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-surface/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#1E2E5C]/80 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={() => setRoute('marketplace')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-2.5 text-left transition hover:opacity-95"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25">
-              <Award className="h-4 w-4" />
+            <img
+              src="/logo.jpeg"
+              alt="Logo de MagistraPass"
+              className="h-10 w-10 rounded-xl object-cover ring-1 ring-brandCyan-400/35 shadow-md shadow-black/40"
+            />
+            <div className="leading-tight">
+              <span className="block text-base font-bold tracking-tight text-ink">
+                Magistra<span className="text-brandGold-400">Pass</span>
+              </span>
+              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.16em] text-brandCyan-300/80 sm:block">
+                Credenciales Docentes
+              </span>
             </div>
-            <span className="text-base font-bold tracking-tight text-slate-50">MagistraPass</span>
           </button>
 
           <nav className="flex flex-wrap items-center gap-1" aria-label="Flujo principal">
@@ -579,8 +588,8 @@ export default function App() {
                   aria-current={active ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                     active
-                      ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25'
-                      : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'
+                      ? 'bg-brandCyan-400/15 text-brandCyan-300 ring-1 ring-brandCyan-400/30'
+                      : 'text-slate-400 hover:bg-surfaceAlt/80 hover:text-ink'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -598,10 +607,10 @@ export default function App() {
             <button
               type="button"
               onClick={() => setGuideModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-canvas px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E2E5C] bg-canvas px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-brandGold-400/40 hover:bg-surfaceAlt hover:text-white"
               title="Abrir guía paso a paso"
             >
-              <HelpCircle className="h-4 w-4 text-blue-400" />
+              <HelpCircle className="h-4 w-4 text-brandGold-400" />
               <span className="hidden sm:inline">Guía</span>
             </button>
 
@@ -1614,7 +1623,7 @@ export default function App() {
           type="button"
           onClick={() => setAssistantOpen((prev) => !prev)}
           aria-expanded={assistantOpen}
-          className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-cobalt-600 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-black/40 transition hover:bg-cobalt-500"
+          className="inline-flex items-center gap-2 rounded-full border border-brandCyan-400/40 bg-gradient-to-r from-cobalt-600 to-brandCyan-500 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-black/40 transition hover:from-cobalt-500 hover:to-brandCyan-400"
         >
           <Bot className="h-4 w-4" />
           <span>{assistantOpen ? 'Ocultar Asistente IA' : 'Asistente IA'}</span>
@@ -1640,7 +1649,17 @@ export default function App() {
         onNavigate={setRoute}
       />
 
-      <footer className="border-t border-slate-800/80 bg-surface/50 px-4 py-5 text-center text-xs text-slate-400">
+      <footer className="border-t border-[#1E2E5C]/80 bg-surface/60 px-4 py-6 text-center text-xs text-slate-400">
+        <div className="mb-2.5 flex items-center justify-center gap-2">
+          <img
+            src="/logo.jpeg"
+            alt="MagistraPass"
+            className="h-7 w-7 rounded-lg object-cover ring-1 ring-brandCyan-400/30"
+          />
+          <span className="text-sm font-bold tracking-tight text-ink">
+            Magistra<span className="text-brandGold-400">Pass</span>
+          </span>
+        </div>
         <p className="font-medium text-slate-300">
           © 2026 MagistraPass · Pablo Sebastián Gómez — Founder &amp; CTO · Elsa Gisela Miranda —
           Liderazgo Pedagógico y Comunicaciones · Todos los derechos reservados

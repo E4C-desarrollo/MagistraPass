@@ -26,16 +26,16 @@ interface CourseCardProps {
 
 const TRACK_STYLES: Record<CourseTrack, { badge: string; border: string }> = {
   IA: {
-    badge: 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25',
-    border: 'hover:border-blue-500/40',
+    badge: 'bg-brandCyan-400/15 text-brandCyan-300 ring-1 ring-brandCyan-400/30',
+    border: 'hover:border-brandCyan-400/45',
   },
   'Blockchain y Tokenización': {
-    badge: 'bg-emerald-500/15 text-verify-400 ring-1 ring-emerald-400/25',
-    border: 'hover:border-emerald-500/40',
+    badge: 'bg-cobalt-500/15 text-cobalt-400 ring-1 ring-cobalt-400/30',
+    border: 'hover:border-cobalt-400/45',
   },
   'Ley 7018 (EDI)': {
-    badge: 'bg-amber-400/15 text-amber-200 ring-1 ring-amber-300/30',
-    border: 'hover:border-amber-400/40',
+    badge: 'bg-brandGold-400/15 text-brandGold-300 ring-1 ring-brandGold-400/35',
+    border: 'hover:border-brandGold-400/45',
   },
 };
 
@@ -54,7 +54,7 @@ export function CourseCard({
 
   return (
     <article
-      className={`flex flex-col justify-between rounded-2xl border border-slate-800 bg-surface p-5 shadow-lg shadow-black/20 transition ${trackStyle.border}`}
+      className={`flex flex-col justify-between rounded-2xl border border-[#1E2E5C]/80 bg-surface p-5 shadow-lg shadow-black/25 transition ${trackStyle.border}`}
     >
       <div>
         {/* Top meta row */}

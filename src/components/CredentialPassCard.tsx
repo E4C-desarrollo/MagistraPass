@@ -58,15 +58,24 @@ export function CredentialPassCard({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-surfaceAlt shadow-xl shadow-black/30">
-      <div className="border-b border-slate-700/80 bg-gradient-to-br from-[#0F1B35] to-[#162749] px-6 py-5 text-white">
+    <div className="overflow-hidden rounded-2xl border border-[#24376B]/90 bg-surfaceAlt shadow-xl shadow-black/40">
+      <div className="border-b border-[#1E2E5C] bg-gradient-to-br from-[#0E1A3D] via-[#132454] to-[#1A2B52] px-6 py-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-400/30">
+          <div className="inline-flex items-center gap-2 rounded-full bg-brandCyan-400/15 px-3 py-1 text-xs font-medium text-brandCyan-300 ring-1 ring-brandCyan-400/30">
             <ShieldCheck className="h-3.5 w-3.5" />
             Verificada on-chain · {credential.network}
             {credential.ledger ? ` · Ledger #${credential.ledger}` : ''}
           </div>
-          <span className="font-mono text-xs text-slate-300">{credential.verificationCode}</span>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-xs text-brandGold-300">
+              {credential.verificationCode}
+            </span>
+            <img
+              src="/logo.jpeg"
+              alt="MagistraPass"
+              className="h-7 w-7 rounded-lg object-cover ring-1 ring-brandGold-400/35"
+            />
+          </div>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-4">
